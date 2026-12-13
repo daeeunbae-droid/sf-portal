@@ -232,6 +232,30 @@ select{width:100%;padding:11px 12px;font-size:14px;border:2px solid #ddd;border-
   .vs-srcbar-cur b{color:var(--ink); font-weight:800}
 
 /* ===== [②-b] end ===== */
+/* [SFP-043 P2] 종이시험 */
+.pp-h{font-size:14px;font-weight:800;color:#1B3A5C;margin-bottom:6px}
+.pp-note{font-size:12px;color:#555;line-height:1.6;margin-bottom:10px}
+.pp-msg{font-size:13px;font-weight:700;color:#1B3A5C;background:#eef4fb;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.5}
+.pp-info .pp-ok{color:#16a34a}.pp-bad,.pp-info .pp-bad{color:#dc2626;font-weight:700}#ppErr{font-size:13px;margin-top:6px}
+.pp-lab{display:block;font-size:13px;font-weight:700;color:#1B3A5C;margin:14px 0 6px}.pp-lab small{font-weight:400;color:#888}
+.pp-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #f1f5f9}
+.pp-info{min-width:0}.pp-info b{display:block;font-size:15px;color:#1B3A5C}.pp-info span{display:block;font-size:12px;color:#666;line-height:1.5;overflow-wrap:anywhere}
+.pp-btns{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:200px}
+.pp-btns button,.pp-chips button{font-family:inherit;font-size:13px;font-weight:700;border:1.5px solid #cbd5e1;border-radius:9px;background:#fff;color:#1B3A5C;padding:7px 11px;cursor:pointer}
+.pp-btns .pp-del{color:#dc2626;border-color:#fecaca}
+.pp-chips{display:flex;flex-wrap:wrap;gap:6px}.pp-chips button.on{background:#1B3A5C;border-color:#1B3A5C;color:#fff}
+.pp-units{max-height:230px;overflow:auto;border:1px solid #eee;border-radius:10px;padding:8px}
+.pp-word{display:flex;gap:12px;justify-content:space-between;padding:7px 2px;border-top:1px solid #f1f5f9;font-size:13px}.pp-word b{color:#1B3A5C}.pp-word span{text-align:right;color:#555}.pp-word small{display:block;color:#b45309}
+#ppCells{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+#ppCells button{display:flex;gap:8px;align-items:center;text-align:left;font-family:inherit;border:1.5px solid #e2e8f0;border-radius:10px;background:#fff;padding:8px;cursor:pointer;min-width:0}
+#ppCells b{font-size:17px;min-width:26px;text-align:center;color:#1B3A5C}#ppCells span{font-size:13px;font-weight:700;color:#334155;min-width:0;overflow-wrap:anywhere}#ppCells small{display:block;font-size:11px;font-weight:400;color:#888}
+#ppCells .on{background:#fef2f2;border-color:#dc2626}#ppCells .on b,#ppCells .on span{color:#dc2626}
+#ppShow{position:fixed;inset:0;z-index:8000;background:#fff;display:flex;flex-direction:column}
+.pp-bar{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid #e5e7eb;font-size:13px;color:#888}.pp-bar span{flex:1}
+.pp-bar button{font-family:inherit;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#475569;padding:6px 12px;cursor:pointer}
+#ppSheet{flex:1;min-height:0;overflow:auto;display:grid;grid-auto-flow:column;column-gap:1.2em;padding:14px 24px;align-content:space-evenly}
+#ppSheet div{display:flex;gap:.6em;align-items:baseline;padding:.22em 0;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;color:#111;font-weight:600}
+#ppSheet b{flex:none;min-width:1.5em;text-align:right;color:#1B3A5C}
 /* [SFP-043] 저장 안내 줄 */
 #saveBar{position:sticky;top:0;z-index:9000;max-width:540px;margin:0 auto 12px;display:flex;align-items:center;gap:10px;background:#fef2f2;border:2px solid #fca5a5;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.5;color:#b91c1c}
 #saveBar span{flex:1}
@@ -320,7 +344,7 @@ try{
       if(AUTH_EMULATOR) AUTH.useEmulator(AUTH_EMULATOR, {disableWarnings:true});
       authReady = new Promise(ok => AUTH.onAuthStateChanged(u => {
         TEACHER = u; ok();
-        if(!u && S.sc==='admin'){ S.sc='login'; S.adminStudent=null; S.adminOpenRec=null; R(); }
+        if(!u && (S.sc==='admin'||S.sc==='paper')){ S.sc='login'; S.adminStudent=null; S.adminOpenRec=null; R(); }
       }));
     }
     // 출제 비율 실시간 로드
@@ -696,6 +720,7 @@ function R(){const a=document.getElementById('app');
   else if(S.sc==='test')rTest(a);
   else if(S.sc==='result')rResult(a);
   else if(S.sc==='admin')rAdmin(a);
+  else if(S.sc==='paper')rPaper(a);
 }
 
 function rLogin(a){
@@ -1394,7 +1419,7 @@ function jsArg(v){ return hEsc(JSON.stringify(String(v))); }
 // 중복으로 보이는 기록: 같은 학생·같은 범위·같은 문항 수·같은 오답(쓴 답까지). 만점끼리는 구별할 수 없어 10분 안에 저장된 것만.
 function dupRecords(recs){
   const seen={}, out=[];
-  recs.slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))).forEach(r=>{
+  recs.filter(r=>r.src!=='paper').sort((a,b)=>String(a.d).localeCompare(String(b.d))).forEach(r=>{
     const w=(r.w||[]).map(x=>x.en+'='+x.ua).sort(), k=JSON.stringify([r.lb||'',r.t,w]), t=new Date(r.d).getTime();
     if(k in seen && (w.length || t-seen[k]<600000)) out.push(r);
     seen[k]=t;
@@ -1421,6 +1446,9 @@ function rAdminRender(a,snap){
       const recs=[];
       stuSnap.forEach(recSnap=>{
         const r=recSnap.val();
+        // 형식이 깨진 기록 하나 때문에 관리자 화면 전체가 멈추지 않게
+        if(!r||typeof r!=='object') return;
+        r.w=(r.w&&typeof r.w==='object'?Object.values(r.w):[]).filter(x=>x&&x.en!=null);
         r._key=recSnap.key; r._sk=sk;
         recs.push(r);
       });
@@ -1464,7 +1492,7 @@ function rAdminRender(a,snap){
         const examRows=recs.slice(-30).reverse().map(x=>{
           const p=Math.round(x.c/x.t*100),d=new Date(x.d);
           const dateStr=`${d.getFullYear()%100}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
-          const lbl=(x.lb&&x.lb.trim())?x.lb.trim():'시험';
+          const lbl=(x.src==='paper'?'종이 · ':'')+(String(x.lb||'').trim()||'시험');
           const pendCnt=(x.w||[]).filter(w=>w.dp===true).length;
           const wrongCnt=(x.w||[]).length;
           const open=S.adminOpenRec===x._key;
@@ -1577,10 +1605,11 @@ function rAdminRender(a,snap){
       const dups=[]; Object.keys(sts).forEach(sk=>dupRecords(sts[sk].recs).forEach(r=>dups.push({n:sts[sk].name,r})));
       const dupCard=dups.length?`<details class="card"><summary style="font-size:14px;font-weight:800;color:#1B3A5C;cursor:pointer">중복으로 보이는 기록 ${dups.length}건</summary>
         <div style="font-size:12px;color:#888;margin:8px 0">같은 학생이 같은 범위에서 같은 답을 낸 기록입니다. 보기만 하고 지우지 않습니다.</div>
-        ${dups.map(({n,r})=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid #f1f5f9;font-size:12px"><span><b style="color:#1B3A5C">${hEsc(n)}</b> ${hEsc((r.lb||'').trim()||'시험')}</span><span style="color:#888;white-space:nowrap">${hEsc(new Date(r.d).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))} · ${Number(r.c)||0}/${Number(r.t)||0}</span></div>`).join('')}</details>`:'';
+        ${dups.map(({n,r})=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid #f1f5f9;font-size:12px"><span><b style="color:#1B3A5C">${hEsc(n)}</b> ${hEsc(String(r.lb||'').trim()||'시험')}</span><span style="color:#888;white-space:nowrap">${hEsc(new Date(r.d).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))} · ${Number(r.c)||0}/${Number(r.t)||0}</span></div>`).join('')}</details>`:'';
       a.innerHTML=`<div class="fb mb12"><div style="font-size:18px;font-weight:800;color:#1B3A5C">🔒 관리자</div>
       <div style="display:flex;gap:6px"><button class="btn bo" style="padding:6px 14px;font-size:12px;width:auto" onclick="rAdmin(document.getElementById('app'))">🔄</button><button class="btn bo" style="padding:6px 14px;font-size:12px;width:auto" onclick="exitAdmin()">← 나가기</button></div></div>
-    ${msgLine}<div class="card"><div style="font-size:14px;font-weight:800;color:#1B3A5C;margin-bottom:10px">⚙️ 시험 출제 비율</div>
+    ${msgLine}<button class="btn bn mb12" onclick="openPaper()">📝 종이시험</button>
+    <div class="card"><div style="font-size:14px;font-weight:800;color:#1B3A5C;margin-bottom:10px">⚙️ 시험 출제 비율</div>
       <div style="font-size:12px;color:#555;margin-bottom:8px">현재: <strong style="color:#1B3A5C">${Math.round(S.sampleRate*100)}%</strong></div>
       <div style="display:flex;flex-wrap:wrap;gap:6px">
         ${[10,20,30,40,50,60,70,80,90,100].map(p=>`<button onclick="setSampleRate(${p/100})" style="padding:5px 10px;font-size:12px;font-weight:700;border:2px solid ${Math.round(S.sampleRate*100)===p?'#1B3A5C':'#ddd'};border-radius:8px;background:${Math.round(S.sampleRate*100)===p?'#1B3A5C':'#fff'};color:${Math.round(S.sampleRate*100)===p?'#fff':'#333'};cursor:pointer">${p}%</button>`).join('')}
@@ -1721,6 +1750,298 @@ function loginErr(e){
     : c==='auth/too-many-requests' ? '시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.'
     : '이메일 또는 비밀번호가 맞지 않습니다.';
 }
+// ═══════════ [SFP-043 P2] 종이시험 — 학생 선택 → 출제 → 제시 → 채점 → 저장 (교사 전용) ═══════════
+// 시험지는 만든 즉시 이 브라우저(localStorage)에 보관한다: 번호 → 단어 대응이 새로고침·재시작에도 그대로다.
+// 저장은 언제나 시험지를 만들 때 받은 시험ID 자리에 덮어쓴다 → 몇 번을 눌러도 기록은 1개.
+const PP_KEY='sfpaper/', PP_KEEP=30*86400000, PP_BOOK_DERIV='고등단어장 어원편';
+let P={view:'home',stu:null,list:null,filter:'',reg:null,book:'',units:[],n:20,deriv:false,pick:null,id:null,msg:'',online:null,offset:0};
+
+// --- 보관 ---
+// 시험지 = {id, s 이름, sk 학생키, bk 교재, rg 단원[], dv 파생어 포함, ph 단계, created, q[{n,en,ko,u}],
+//          status open(채점 전)|pending(저장 대기)|saved, wrong[] 확정한 틀린 번호, draft[]|null 확정 전 채점, rev 확정 횟수, gradedAt, savedAt, err}
+function ppValid(x){
+  const str=v=>typeof v==='string'&&v.length>0&&v.length<300, nums=a=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(n=>Number.isInteger(n)&&n>=1&&n<=x.q.length);
+  return !!x && /^[-\w]{20}$/.test(x.id) && str(x.s) && str(x.sk) && !/[.#$\/\[\]]/.test(x.sk) && str(x.bk) && Array.isArray(x.rg) && x.rg.length>0 && x.rg.every(str)
+    && x.ph==='first' && typeof x.dv==='boolean' && [x.created,x.rev,x.gradedAt,x.savedAt].every(Number.isFinite)
+    && Array.isArray(x.q) && x.q.length>0 && x.q.every((q,i)=>q&&q.n===i+1&&str(q.en)&&str(q.ko)&&str(q.u))
+    && ['open','pending','saved'].includes(x.status) && nums(x.wrong) && (x.draft===null||nums(x.draft));
+}
+function ppGet(id){ try{ const x=JSON.parse(localStorage.getItem(PP_KEY+id)); return ppValid(x)?x:null; }catch(e){ return null; } }
+function ppPut(x){ localStorage.setItem(PP_KEY+x.id, JSON.stringify(x)); }
+function ppAll(){
+  const o=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith(PP_KEY)){ const x=ppGet(k.slice(PP_KEY.length)); if(x) o.push(x); } }
+  return o.sort((a,b)=>b.created-a.created);
+}
+const ppUnsaved=x=>x.status!=='saved'||x.draft!==null;
+const ppWhen=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+
+function openPaper(){
+  if(P.online===null&&DB){
+    P.online=false;
+    DB.ref('.info/connected').on('value',s=>{ P.online=s.val()===true; });
+    DB.ref('.info/serverTimeOffset').on('value',s=>{ P.offset=s.val()||0; });
+  }
+  try{ ppAll().filter(x=>!ppUnsaved(x)&&Date.now()-x.savedAt>PP_KEEP).forEach(x=>localStorage.removeItem(PP_KEY+x.id)); }catch(e){}
+  S.sc='paper'; ppGo('home');
+}
+function ppGo(view,msg){ P.view=view; P.msg=msg||''; R(); window.scrollTo(0,0); }
+function ppLeave(){ S.sc='admin'; R(); }
+function rPaper(a){
+  if(!TEACHER){ S.sc='login'; R(); adminLogin(); return; }
+  ({home:ppHome,student:ppStudent,setup:ppSetup,preview:ppPreview,show:ppShow,grade:ppGrade,confirm:ppConfirm})[P.view](a);
+}
+const ppHead=(t,back)=>`<div class="fb mb12"><div style="font-size:18px;font-weight:800;color:#1B3A5C">${t}</div><button class="btn bo" style="padding:6px 14px;font-size:12px;width:auto" onclick="${back}">← 뒤로</button></div>${P.msg?`<div class="pp-msg" role="status">${hEsc(P.msg)}</div>`:''}`;
+
+// --- 홈 ---
+function ppHome(a){
+  const all=ppAll(), by=s=>all.filter(x=>x.status===s), wait=by('pending'), open=by('open'), done=by('saved');
+  const state=x=>x.status==='saved'?`<span class="pp-ok">저장됨 ${ppWhen(x.savedAt)} · ${x.q.length-x.wrong.length}/${x.q.length}${x.draft?' · 고치던 채점이 남아 있음':''}</span>`
+    :x.status==='pending'?`<span class="pp-bad">저장 안 됨 — ${hEsc(x.err||'서버 확인을 기다리는 중입니다.')}</span>`:`<span>${x.draft?'채점하던 중':'채점 전'}</span>`;
+  const row=x=>`<div class="pp-row"><div class="pp-info"><b>${hEsc(x.s)}</b><span>${hEsc(x.bk)} ${hEsc(x.rg.join(', '))} · ${x.q.length}문항 · ${ppWhen(x.created)}</span>${state(x)}</div>
+    <div class="pp-btns">${x.status==='open'?`<button onclick="ppOpen(${jsArg(x.id)},'show')">제시</button>`:''}${x.status==='pending'?`<button onclick="ppRetry(${jsArg(x.id)})">다시 저장</button>`:''}<button onclick="ppOpen(${jsArg(x.id)},'grade')">${x.status==='open'?'채점':'채점 수정'}</button>${x.status==='open'?`<button class="pp-del" onclick="ppDelete(${jsArg(x.id)})">삭제</button>`:''}</div></div>`;
+  const card=(t,l,extra)=>l.length?`<div class="card"><div class="fb"><div class="pp-h">${t} ${l.length}건</div>${extra||''}</div>${l.map(row).join('')}</div>`:'';
+  const left=all.filter(ppUnsaved).length;
+  a.innerHTML=ppHead('📝 종이시험','ppLeave()')+`<button class="btn bn mb12" onclick="ppNew()">새 시험지 만들기</button>`
+    +card('저장 대기',wait,`<button class="btn bo" style="width:auto;padding:6px 12px;font-size:12px" onclick="ppRetryAll()">모두 다시 저장</button>`)+card('채점 전 시험지',open)+card('최근 저장',done.slice(0,20))
+    +`<div class="card"><div class="pp-h">백업</div><div class="pp-note">아직 저장되지 않은 시험지는 이 브라우저에만 있습니다. 백업 파일에는 학생 이름과 정답이 들어 있으니 다른 사람이 볼 수 없는 곳에 두세요.</div>
+      <div style="display:flex;gap:8px"><button class="btn bo" ${left?'':'disabled'} onclick="ppBackup()">백업 받기 (${left}건)</button><button class="btn bo" onclick="document.getElementById('ppFile').click()">불러오기</button></div>
+      <input type="file" id="ppFile" accept=".json,application/json" style="display:none" onchange="ppRestore(this.files[0])"></div>`;
+}
+function ppOpen(id,view){ P.id=id; ppGo(ppGet(id)?view:'home'); }
+function ppDelete(id){ const x=ppGet(id); if(x&&x.status==='open'&&confirm(x.s+' 학생의 채점 전 시험지를 지울까요?\n번호표가 사라져 채점할 수 없게 됩니다.')){ localStorage.removeItem(PP_KEY+id); ppGo('home','시험지를 지웠습니다.'); } }
+
+// --- 학생 선택·등록 ---
+function ppNew(){ P.list=null; P.filter=''; P.reg=null; ppGo('student'); ppLoadStudents(); }
+const ppSlow=()=>new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),10000));
+async function ppLoadStudents(){
+  const get=p=>DB.ref(p).once('value').then(s=>s.val()||{}), soft=p=>get(p).catch(()=>({}));
+  try{
+    const [st,re,vs,tr]=await Promise.race([Promise.all([soft('students'),get('results'),soft('voca_sentence/results'),soft('structure_trainer/results')]),ppSlow()]);
+    const name=new Map();
+    [tr,vs].forEach(o=>Object.keys(o).forEach(k=>name.set(k,k)));
+    Object.keys(re).forEach(k=>{ const r=Object.values(re[k]||{}).pop(); name.set(k,String((r&&r.s)||k)); });
+    Object.keys(st).forEach(k=>name.set(k,String((st[k]&&st[k].name)||name.get(k)||k)));
+    P.list=[...name].map(([sk,s])=>({sk,s:s.slice(0,100)})).sort((x,y)=>x.s.localeCompare(y.s,'ko'));
+  }catch(e){ P.list='fail'; }
+  if(S.sc==='paper'&&P.view==='student') R();
+}
+function ppStudent(a){
+  if(!Array.isArray(P.list)){ a.innerHTML=ppHead('학생 선택',"ppGo('home')")+`<div class="card" style="text-align:center;color:#888">${P.list==='fail'?'학생 목록을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.<button class="btn bo mt12" onclick="ppNew()">다시 불러오기</button>':'학생 목록을 불러오는 중…'}</div>`; return; }
+  a.innerHTML=ppHead('학생 선택',"ppGo('home')")+`<div class="card"><input type="text" id="ppFind" placeholder="이름 찾기" value="${hEsc(P.filter)}" oninput="P.filter=this.value;ppStudentList()"><div id="ppStuList" class="pp-chips mt12"></div></div>
+    <div class="card"><div class="pp-h">새 학생 등록</div><div class="pp-note">학생이 웹에서 쓰는 이름과 똑같이 적어야 기록이 한곳에 모입니다.</div>
+    <input type="text" id="ppName" maxlength="20" placeholder="학생 이름" onkeydown="if(event.key==='Enter')ppRegister(false)"><button class="btn bo mt8" id="ppRegBtn" onclick="ppRegister(false)">등록</button><div id="ppRegBox" role="status"></div></div>`;
+  ppStudentList();
+}
+function ppStudentList(){
+  const f=P.filter.replace(/\s/g,'').toLowerCase(), l=P.list.filter(x=>x.s.replace(/\s/g,'').toLowerCase().includes(f));
+  document.getElementById('ppStuList').innerHTML=l.map(x=>`<button onclick="ppPickStudent(${jsArg(x.sk)})">${hEsc(x.s)}${P.list.some(y=>y!==x&&y.s===x.s)?` <small>(${hEsc(x.sk)})</small>`:''}</button>`).join('')||'<span style="color:#888;font-size:13px">찾는 이름이 없습니다.</span>';
+}
+function ppPickStudent(sk){ P.stu=P.list.find(x=>x.sk===sk); P.pick=null; ppGo('setup'); }
+// 비슷한 이름 = 띄어쓰기·대소문자를 무시하면 같거나, 한 글자만 다름(바뀜·빠짐·더해짐)
+function ppNear(a,b){
+  const n=s=>[...s.normalize('NFC').replace(/\s/g,'').toLowerCase()]; a=n(a); b=n(b);
+  if(a.length>b.length) [a,b]=[b,a];
+  if(b.length-a.length>1) return false;
+  let i=0; while(i<a.length&&a[i]===b[i]) i++;
+  return a.slice(a.length===b.length?i+1:i).join('')===b.slice(i+1).join('');
+}
+async function ppRegister(force){
+  const box=document.getElementById('ppRegBox'), btn=document.getElementById('ppRegBtn');
+  const s=force?P.reg:document.getElementById('ppName').value.normalize('NFC').trim(), say=t=>{ box.innerHTML=`<div class="pp-msg mt8">${hEsc(t)}</div>`; };
+  if(!s||btn.disabled) return;
+  const sk=sKey(s), same=P.list.find(x=>x.sk===sk);
+  if(same){ box.innerHTML=`<div class="pp-msg mt8">이미 있는 학생입니다.</div><div class="pp-chips"><button onclick="ppPickStudent(${jsArg(sk)})">${hEsc(same.s)} 선택</button></div>`; return; }
+  const near=P.list.filter(x=>ppNear(x.s,s));
+  if(near.length&&!force){
+    P.reg=s;
+    box.innerHTML=`<div class="pp-msg mt8">비슷한 이름이 있습니다. 같은 학생이면 눌러서 선택해 주세요.</div><div class="pp-chips">${near.map(x=>`<button onclick="ppPickStudent(${jsArg(x.sk)})">${hEsc(x.s)}</button>`).join('')}</div><button class="btn bo mt8" onclick="ppRegister(true)">다른 학생입니다 — 「${hEsc(s)}」 새로 등록</button>`;
+    return;
+  }
+  btn.disabled=true; say('등록 중…');
+  try{
+    await Promise.race([DB.ref('students/'+sk).set({name:s,at:firebase.database.ServerValue.TIMESTAMP,by:'paper'}),ppSlow()]);
+    P.list.push({sk,s}); ppPickStudent(sk);
+  }catch(e){ btn.disabled=false; say('등록되지 않았습니다 — '+ppWhy(e)); }
+}
+function ppWhy(e){ return /permission/i.test(String(e&&(e.code||e.message))) ? '로그인이 풀렸거나 권한이 없습니다. 나갔다가 다시 로그인해 주세요.' : P.online ? '서버 확인이 없습니다. 다시 시도해 주세요.' : '인터넷이 끊겨 있습니다. 연결한 뒤 다시 시도해 주세요.'; }
+
+// --- 출제 ---
+function ppWords(book,unit,deriv){ const k=S.nyDeriv; S.nyDeriv=deriv; try{ return gw(book,unit); }finally{ S.nyDeriv=k; } }
+const ppMeans=ko=>String(ko||'').split(/[;,]/).map(x=>x.replace(/\s/g,'')).filter(Boolean);   // 익히기 보기(SFP-037)와 같은 기준
+// 한글 뜻만 보고 쓰는 시험이라, 같은 교재 안에서 뜻이 하나라도 겹치는 단어는 뺀다(A8). 뜻 글자에 정답 철자가 든 단어도 뺀다.
+function ppPool(book,units,deriv){
+  const byMean=new Map(), own=new Map(), put=(m,k,v)=>{ if(!m.has(k)) m.set(k,new Set()); m.get(k).add(v); };
+  Object.keys(WB[book]).forEach(u=>ppWords(book,u,deriv).forEach(w=>ppMeans(w[1]).forEach(m=>{ put(own,w[0],m); put(byMean,m,w[0]); })));
+  const seen=new Set(), ok=[], out=[];
+  units.forEach(u=>ppWords(book,u,deriv).forEach(w=>{
+    if(seen.has(w[0])) return; seen.add(w[0]);
+    const x={en:w[0],ko:w[1],u}, rival=new Set(); (own.get(w[0])||[]).forEach(m=>byMean.get(m).forEach(e=>{ if(e!==w[0]) rival.add(e); }));
+    if(rival.size) out.push({...x,why:'뜻이 겹침: '+[...rival].slice(0,4).join(', ')+(rival.size>4?' 외':'')});
+    else if(String(w[1]).toLowerCase().includes(w[0].toLowerCase())) out.push({...x,why:'뜻에 정답이 보임'});
+    else ok.push(x);
+  }));
+  return {ok,out};
+}
+function ppSetup(a){
+  const us=P.book?vocaPages(WB[P.book]):[];
+  a.innerHTML=ppHead('출제 설정','ppNew()')+`<div class="card"><div class="pp-h">${hEsc(P.stu.s)} · 최초 시험</div>
+    <div class="pp-lab">교재</div><div class="pp-chips">${Object.keys(WB).map(b=>`<button class="${b===P.book?'on':''}" onclick="ppSetBook(${jsArg(b)})">${hEsc(b)}</button>`).join('')}</div>
+    ${P.book===PP_BOOK_DERIV?`<div class="pp-lab">범위</div><div class="pp-chips"><button class="${P.deriv?'':'on'}" onclick="P.deriv=false;R()">표제어만</button><button class="${P.deriv?'on':''}" onclick="P.deriv=true;R()">파생어 포함</button></div>`:''}
+    ${P.book?`<div class="pp-lab">단원 <small>${P.units.length}개 선택</small></div><div class="pp-chips pp-units">${us.map(u=>`<button class="${P.units.includes(u)?'on':''}" onclick="ppUnit(${jsArg(u)})">${hEsc(u)}</button>`).join('')}</div>
+    <label class="pp-lab" for="ppN">문항 수</label><input type="number" id="ppN" min="1" max="200" value="${P.n}" style="width:120px;padding:10px;font-size:16px;border:2px solid #ddd;border-radius:10px;text-align:center" onchange="P.n=Math.min(200,Math.max(1,parseInt(this.value)||20));this.value=P.n">`:''}
+    <button class="btn bn mt12" ${P.units.length?'':'disabled'} onclick="ppDraw()">미리보기</button></div>`;
+}
+function ppSetBook(b){ if(P.book!==b){ P.book=b; P.units=[]; P.deriv=false; } R(); }
+function ppUnit(u){ const y=document.querySelector('.pp-units').scrollTop, i=P.units.indexOf(u); i<0?P.units.push(u):P.units.splice(i,1); R(); document.querySelector('.pp-units').scrollTop=y; }
+function ppDraw(){
+  const order=vocaPages(WB[P.book]); P.units.sort((x,y)=>order.indexOf(x)-order.indexOf(y));
+  const pool=ppPool(P.book,P.units,P.deriv);
+  P.pick={pool,q:sh(pool.ok).slice(0,P.n)}; ppGo('preview');
+}
+function ppPreview(a){
+  const {pool,q}=P.pick;
+  a.innerHTML=ppHead('미리보기',"ppGo('setup')")+`<div class="card"><div class="pp-h">${hEsc(P.stu.s)} · ${hEsc(P.book)} ${hEsc(P.units.join(', '))}</div>
+    <div class="pp-note">출제할 수 있는 단어 ${pool.ok.length}개 중 <b>${q.length}개</b>를 골랐습니다.${q.length<P.n?` 단어가 모자라 ${P.n}문항을 채우지 못했습니다.`:''} 번호는 시험지를 만들 때 섞어서 정합니다.</div>
+    <div style="display:flex;gap:8px" class="mb12"><button class="btn bo" onclick="ppDraw()">다시 뽑기</button><button class="btn bn" ${q.length?'':'disabled'} onclick="ppCreate()">시험지 만들기</button></div>
+    ${q.map(w=>`<div class="pp-word"><b>${hEsc(w.en)}</b><span>${hEsc(w.ko)}</span></div>`).join('')||'<div class="pp-msg">출제할 수 있는 단어가 없습니다. 단원을 더 골라 주세요.</div>'}</div>
+    ${pool.out.length?`<details class="card"><summary class="pp-h" style="cursor:pointer">출제에서 뺀 단어 ${pool.out.length}개</summary>${pool.out.map(w=>`<div class="pp-word"><b>${hEsc(w.en)}</b><span>${hEsc(w.ko)} <small>${hEsc(w.why)}</small></span></div>`).join('')}</details>`:''}`;
+}
+function ppCreate(){
+  if(!P.pick||!P.pick.q.length) return;
+  const x={id:DB.ref('results').push().key,s:P.stu.s,sk:P.stu.sk,bk:P.book,rg:P.units.slice(),dv:P.deriv,ph:'first',created:Date.now(),
+    q:sh(P.pick.q).map((w,i)=>({n:i+1,en:w.en,ko:w.ko,u:w.u})),status:'open',wrong:[],draft:null,rev:0,gradedAt:0,savedAt:0,err:''};
+  try{ ppPut(x); if(!ppGet(x.id)) throw new Error('형식 검사 실패'); }catch(e){ P.msg='시험지를 이 브라우저에 보관하지 못해 만들지 않았습니다. 브라우저 저장 공간을 확인해 주세요.'; R(); return; }
+  P.pick=null; ppGo('home','시험지를 만들었습니다. 「제시」를 누르면 학생에게 보일 화면이 열립니다.');
+}
+
+// --- 제시: 번호와 한글 뜻만. 이 화면에는 정답 철자를 아예 넣지 않는다. 끝내면 정답이 없는 홈으로 간다 ---
+function ppShow(a){
+  const x=ppGet(P.id); if(!x||x.status!=='open'){ ppGo('home'); return; }
+  a.innerHTML=`<div id="ppShow"><div class="pp-bar"><span>${x.q.length}문항</span><button onclick="ppFull()">전체 화면</button><button onclick="ppShowEnd()">끝내기</button></div><div id="ppSheet">${x.q.map(q=>`<div><b>${q.n}</b><span>${hEsc(q.ko)}</span></div>`).join('')}</div></div>`;
+  ppFit(); window.addEventListener('resize',ppFit);
+}
+// 한 화면에 다 들어가는 가장 큰 글씨를 찾는다(18px로도 넘치면 스크롤)
+function ppFit(){
+  const g=document.getElementById('ppSheet'); if(!g){ window.removeEventListener('resize',ppFit); return; }
+  const n=g.children.length, set=(f,c)=>{ g.style.fontSize=f+'px'; g.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`; g.style.gridTemplateRows=`repeat(${Math.ceil(n/c)},auto)`; };
+  for(let f=40;f>=18;f--) for(let c=1;c<=5&&c<=n;c++){ set(f,c); if(g.clientWidth/c>=f*9&&g.scrollHeight<=g.clientHeight&&g.scrollWidth<=g.clientWidth) return; }
+  set(18,Math.max(1,Math.min(n,4,Math.floor(g.clientWidth/220))));
+}
+function ppFull(){ const e=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else if(e.requestFullscreen) e.requestFullscreen().catch(()=>{}); }
+function ppShowEnd(){ if(document.fullscreenElement) document.exitFullscreen(); ppGo('home'); }
+
+// --- 채점 ---
+// "3 7 12" · "3,7" · "10-12" → {nums, err}. 범위 밖·중복·알 수 없는 글자는 err로 알리고 그 부분만 nums에서 뺀다.
+function ppParse(text,max){
+  const nums=new Set(), t=String(text).replace(/\s*[-~–]\s*/g,'-').split(/[\s,，、]+/).filter(Boolean); let err='';
+  const no=e=>{ err=err||e; };
+  for(const k of t){
+    const m=k.match(/^(\d{1,4})(?:-(\d{1,4}))?$/); if(!m){ no(`「${k}」: 번호로 읽을 수 없습니다.`); continue; }
+    const a=+m[1], b=m[2]?+m[2]:a;
+    if(a<1||a>max||b<1||b>max) no(`「${k}」: 1~${max}번 밖입니다.`);
+    else if(a>b) no(`「${k}」: 앞 번호가 더 큽니다.`);
+    else for(let i=a;i<=b;i++){ if(nums.has(i)) no(`${i}번이 두 번 들어 있습니다.`); nums.add(i); }
+  }
+  return {nums:[...nums].sort((x,y)=>x-y),err};
+}
+const ppNow=x=>x.draft||x.wrong;
+function ppGrade(a){
+  const x=ppGet(P.id); if(!x){ ppGo('home'); return; }
+  a.innerHTML=ppHead('채점',"ppGo('home')")+`<div class="card"><div class="pp-h">${hEsc(x.s)} · ${hEsc(x.bk)} ${hEsc(x.rg.join(', '))}</div>
+    <label class="pp-lab" for="ppIn">틀린 번호 <small>예: 3 7 12 또는 10-12</small></label><input type="text" id="ppIn" autocomplete="off" value="${ppNow(x).join(' ')}" oninput="ppType(this.value)" onkeydown="if(event.key==='Enter')ppToConfirm()">
+    <div id="ppErr" class="pp-bad" role="alert"></div><div id="ppCnt" class="pp-note mt8"></div>
+    <div id="ppCells">${x.q.map(q=>`<button id="ppc${q.n}" onclick="ppToggle(${q.n})"><b>${q.n}</b><span>${hEsc(q.en)}<small>${hEsc(q.ko)}</small></span></button>`).join('')}</div>
+    <button class="btn bn mt12" id="ppNext" onclick="ppToConfirm()">확인 목록 보기</button></div>`;
+  ppMark(x);
+}
+function ppMark(x){
+  const w=new Set(ppNow(x)); x.q.forEach(q=>{ const c=document.getElementById('ppc'+q.n); c.className=w.has(q.n)?'on':''; c.setAttribute('aria-pressed',w.has(q.n)); });
+  document.getElementById('ppCnt').textContent=`틀린 문항 ${w.size}개 · 맞은 문항 ${x.q.length-w.size}개`;
+}
+function ppErr(t){ document.getElementById('ppErr').textContent=t||''; document.getElementById('ppNext').disabled=!!t; }
+function ppDraft(x,nums){ x.draft=nums; try{ ppPut(x); }catch(e){ ppErr('이 브라우저에 보관하지 못했습니다. 저장 공간을 확인해 주세요.'); } ppMark(x); }
+function ppType(v){ const x=ppGet(P.id), r=ppParse(v,x.q.length); ppErr(r.err); ppDraft(x,r.nums); }
+function ppToggle(n){
+  const x=ppGet(P.id), w=new Set(ppNow(x)); w.has(n)?w.delete(n):w.add(n);
+  const l=[...w].sort((a,b)=>a-b); document.getElementById('ppIn').value=l.join(' '); ppErr(''); ppDraft(x,l);
+}
+function ppToConfirm(){ if(document.getElementById('ppNext').disabled) return; const x=ppGet(P.id); if(x.draft===null) ppDraft(x,x.wrong.slice()); ppGo('confirm'); }
+function ppConfirm(a){
+  const x=ppGet(P.id); if(!x||x.draft===null){ ppGo('home'); return; }
+  const w=x.q.filter(q=>x.draft.includes(q.n));
+  a.innerHTML=ppHead('저장 전 확인',"ppGo('grade')")+`<div class="card"><div class="pp-h">${hEsc(x.s)} · ${x.q.length-w.length} / ${x.q.length}</div>
+    <div class="pp-note">${w.length?'아래 '+w.length+'개를 틀린 것으로 저장합니다. 답안지와 같은지 확인해 주세요.':'틀린 문항 없이 모두 맞은 것으로 저장합니다.'}</div>
+    ${w.map(q=>`<div class="pp-word"><b>${q.n}. ${hEsc(q.en)}</b><span>${hEsc(q.ko)}</span></div>`).join('')}
+    <button class="btn bn mt12" onclick="ppCommit()">저장</button></div>`;
+}
+function ppCommit(){
+  const x=ppGet(P.id); if(!x||x.draft===null){ ppGo('home'); return; }   // 연타: 첫 클릭이 draft를 비운다
+  Object.assign(x,{wrong:x.draft,draft:null,rev:x.rev+1,gradedAt:Date.now()+P.offset,status:'pending',err:''});
+  try{ ppPut(x); }catch(e){ P.msg='이 브라우저에 보관하지 못했습니다. 화면을 닫지 말고 다시 눌러 주세요.'; R(); return; }
+  ppGo('home'); ppSave(x.id);
+}
+
+// --- 저장 ---
+function ppRecord(x){
+  const bad=new Set(x.wrong), w=x.q.filter(q=>bad.has(q.n));
+  return { s:x.s, d:new Date(x.created).toISOString(), t:x.q.length, c:x.q.length-w.length, disp:0,
+    lb:' '+x.bk+' '+x.rg.join(',')+(x.dv?' +파생어':''), w:w.map(q=>({en:q.en,ko:q.ko,ua:'',ca:q.en,tp:'spell',dp:false})),
+    v:2, src:'paper', ph:x.ph, bk:x.bk, rg:x.rg, q:x.q.map(q=>({n:q.n,en:q.en,ko:q.ko,u:q.u,ok:!bad.has(q.n)})), at:firebase.database.ServerValue.TIMESTAMP };
+}
+// Voca 3000 월 오답칸(시험 본 달). pp/{시험ID} = 이 시험이 붙인 표시: 1 종이가 만든 항목 / 2 웹이 먼저 넣어 둔 항목.
+// 채점을 고치면 이 시험의 표시만 거두고, 종이가 만든 항목인데 다른 시험 표시가 없을 때만 항목을 지운다.
+async function ppMonth(x){
+  if(x.bk!=='Voca 3000'||x.ph!=='first') return {};
+  const d=new Date(x.created), base='voca3000/'+x.sk+'/wrong/'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const cur=new Map(Object.entries((await DB.ref(base).once('value')).val()||{})), bad=new Set(x.wrong), upd={};
+  x.q.forEach(q=>{
+    const at=base+'/'+v3Key(q.en), e=cur.get(v3Key(q.en)), pp=(e&&e.pp)||{}, mine=x.id in pp, marks=Object.values(pp);
+    if(bad.has(q.n)){
+      if(!e) upd[at]={en:q.en,ko:q.ko,dir:'spell',ts:x.created,page:q.u,pp:{[x.id]:1}};
+      else if(!mine) upd[at+'/pp/'+x.id]=(!marks.length||marks.includes(2))?2:1;
+    }else if(mine){
+      if(marks.length>1||marks.includes(2)) upd[at+'/pp/'+x.id]=null; else upd[at]=null;
+    }
+  });
+  return upd;
+}
+const ppBusy={};   // 시험ID → 지금 보내는 중인 채점(rev)
+async function ppSave(id){
+  const x=ppGet(id); if(!x||x.status==='saved'||!x.rev||ppBusy[id]===x.rev) return;
+  const rev=x.rev, live=()=>{ const y=ppGet(id); return y&&y.rev===rev?y:null; };   // 그 사이 다시 채점했으면 이 저장은 물러난다
+  const mark=(status,err)=>{ const y=live(); if(!y) return; y.status=status; y.err=err; if(status==='saved') y.savedAt=Date.now(); try{ ppPut(y); }catch(e){} if(S.sc==='paper'&&P.view==='home') R(); };
+  ppBusy[id]=rev; mark('pending','저장 중…');
+  const slow=setTimeout(()=>mark('pending',ppWhy()),10000);
+  try{
+    const ref=DB.ref('results/'+x.sk+'/'+id), old=(await ref.once('value')).val();
+    // 다른 노트북·오래된 백업이 나중 채점을 덮지 않게 한다(내용이 같으면 확인만 잃은 재시도)
+    if(old&&old.at>x.gradedAt&&JSON.stringify((old.q||[]).filter(q=>!q.ok).map(q=>q.n))!==JSON.stringify(x.wrong)){ mark('pending','서버에 더 나중에 한 채점이 있어 덮어쓰지 않았습니다. 바꾸려면 「채점 수정」에서 다시 확인해 주세요.'); return; }
+    const upd=await ppMonth(x); if(!live()) return;
+    upd['results/'+x.sk+'/'+id]=ppRecord(x);
+    await DB.ref().update(upd);
+    mark('saved','');
+  }catch(e){ mark('pending',ppWhy(e)); }
+  finally{ clearTimeout(slow); if(ppBusy[id]===rev) delete ppBusy[id]; }
+}
+function ppRetry(id){ if(!P.online){ try{ DB.goOffline(); DB.goOnline(); }catch(e){} } return ppSave(id); }
+function ppRetryAll(){ ppAll().filter(x=>x.status==='pending').forEach(x=>ppRetry(x.id)); }
+
+// --- 백업 ---
+function ppBackup(){
+  const d=new Date(), z=n=>String(n).padStart(2,'0'), l=document.createElement('a');
+  l.href=URL.createObjectURL(new Blob([JSON.stringify({app:'sf-paper',v:1,at:d.toISOString(),sheets:ppAll().filter(ppUnsaved)})],{type:'application/json'}));
+  l.download=`SF종이시험_백업_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.json`;
+  l.click(); setTimeout(()=>URL.revokeObjectURL(l.href),10000);
+}
+// 이 브라우저에 있는 시험지가 더 나아간 상태면 그대로 둔다. 하나라도 형식이 틀리면 아무것도 넣지 않는다.
+async function ppRestore(file){
+  if(!file) return;
+  let l; try{ const o=JSON.parse(await file.text()); if(o.app!=='sf-paper'||o.v!==1||!Array.isArray(o.sheets)||!o.sheets.every(ppValid)) throw 0; l=o.sheets; }catch(e){ ppGo('home','종이시험 백업 파일이 아니거나 내용이 깨져 있어 불러오지 않았습니다.'); return; }
+  let n=0;
+  try{ l.forEach(x=>{ const y=ppGet(x.id); if(!y||x.rev>y.rev||(x.rev===y.rev&&x.draft&&!y.draft&&y.status==='open')){ ppPut(x); n++; } }); }catch(e){ ppGo('home',`저장 공간이 모자라 ${l.length}건 중 ${n}건만 불러왔습니다.`); return; }
+  ppGo('home',`${n}건을 불러왔습니다.${l.length>n?` ${l.length-n}건은 이미 있어 그대로 두었습니다.`:''}`);
+}
+
 // ── 포털에서 넘어온 학생/관리자 자동 진입 (이중 로그인 제거) ──
 (function(){
   try{
