@@ -1919,7 +1919,7 @@ function ppRecs(server,sk){
   ppAll().forEach(x=>{ if(x.sk===sk&&x.status==='pending'&&x.rev&&!(m.has(x.id)&&m.get(x.id).at>x.gradedAt)) m.set(x.id,{id:x.id,d:x.created,ph:x.ph,bk:x.bk,q:x.q.map(q=>({en:q.en,ko:q.ko,u:q.u,tp:q.tp,ok:!x.wrong.includes(q.n)}))}); });
   return [...m.values()].sort((a,b)=>a.d-b.d||(a.id<b.id?-1:1));
 }
-// 최초 ✕ → 오답 / 재시험 ○ → 재시험 통과, ✕ → 그대로(통과·해결이었으면 오답) / 확인 ○ → 해결, ✕ → 재학습 필요
+// 최초 ✕ → 오답(해결이었으면 재학습 필요) / 재시험 ○ → 재시험 통과, ✕ → 그대로(통과였으면 오답) / 확인 ○ → 해결, ✕ → 재학습 필요
 function ppStates(recs,bk){
   const m=new Map();
   recs.filter(r=>r.bk===bk).forEach(r=>r.q.forEach(q=>{
@@ -1928,7 +1928,7 @@ function ppStates(recs,bk){
     w.ev.push({d:r.d,ph:r.ph,ok:q.ok});
     const to=s=>{ w.state=s; w.from=r.id; w.since=r.d; w.ko=q.ko; w.u=q.u; w.tp=q.tp; };   // from = 이 상태를 만든 시험. 문항(뜻·방향)도 그 시험 그대로 이어 간다
     if(r.ph==='check'){ if(!q.ok) to('relearn'); else if(w.state==='passed') to('done'); }
-    else if(!q.ok) to(r.ph==='retest'&&w.state==='relearn'?'relearn':'wrong');
+    else if(!q.ok) to(w.state==='relearn'||(r.ph==='first'&&w.state==='done')?'relearn':'wrong');
     else if(r.ph==='retest'&&w.state!=='done') to('passed');
   }));
   return [...m.values()];
