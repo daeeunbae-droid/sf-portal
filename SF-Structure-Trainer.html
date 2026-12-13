@@ -124,7 +124,7 @@ let D={active:false,srcZone:null,srcPos:-1};
 let T={active:false,el:null,ghost:null,srcZone:null,srcPos:-1,startX:0,startY:0,moved:false};
 
 function $(id){return document.getElementById(id);}
-function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 function R(){
@@ -381,7 +381,7 @@ function vAdmin(){
       const col=s.avgPct>=80?'#16a34a':s.avgPct>=60?'#E8A010':'#dc2626';
       const dt=s.last?new Date(s.last).toLocaleDateString('ko-KR',{month:'short',day:'numeric'}):'-';
       const progBadge=s.inProg?` · <span style="color:#E8A010">진행중 ${s.inProg}</span>`:'';
-      h+=`<div class="stu-item" onclick="adminStudent('${esc(s.nk)}')">
+      h+=`<div class="stu-item" data-nk="${esc(s.nk)}" onclick="adminStudent(this.dataset.nk)">
         <div><div style="font-weight:800;color:#1B3A5C">${esc(s.nm)}</div><div class="muted">완료 ${s.cnt}회${progBadge} · 최근 ${dt}</div></div>
         <div class="pill" style="background:${col}22;color:${col}">${s.cnt?('평균 '+s.avgPct+'%'):'미완료'}</div></div>`;
     });
@@ -390,6 +390,7 @@ function vAdmin(){
   },err=>{$('adminStatus').textContent='기록 로드 실패: '+err.message;});
 }
 function adminStudent(nk){
+  window.__stuNk=nk;
   const el=$('app');
   el.innerHTML=`<div class="card"><span class="back-link" onclick="S.screen='admin';R()">← 학생 목록</span><h2 class="sec" id="stuName">학생 상세</h2></div><div id="stuBody"><div class="card muted">불러오는 중...</div></div>`;
   Promise.all([
@@ -412,10 +413,10 @@ function adminStudent(nk){
       const pctVal=(r.pct!=null?r.pct:r.firstPct)||0;
       const col=pctVal>=80?'#16a34a':pctVal>=60?'#E8A010':'#dc2626';
       const dt=new Date(r.date).toLocaleDateString('ko-KR',{month:'short',day:'numeric'})+' '+new Date(r.date).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
-      const doneTxt=r._done?'<span style="color:#16a34a;font-weight:700">완료</span>':`<span style="color:#E8A010;font-weight:700">진행중 ${r.nextQi||r.correct}/${r.total}</span>`;
+      const doneTxt=r._done?'<span style="color:#16a34a;font-weight:700">완료</span>':`<span style="color:#E8A010;font-weight:700">진행중 ${esc(r.nextQi||r.correct)}/${esc(r.total)}</span>`;
       const correctVal=r.correct!=null?r.correct:r.firstCorrect;
-      const cntDisp=r._done?`${correctVal}/${r.total} (${pctVal}%)`:`${r.correct}/${(r.results||[]).length||0}`;
-      h+=`<tr style="cursor:pointer" onclick="adminDetail(${i})"><td>${esc(r.passageTitle)}</td><td>Phase ${r.phase}</td><td style="color:${col};font-weight:700">${cntDisp}</td><td>${doneTxt}</td><td class="muted">${dt}</td></tr>`;
+      const cntDisp=r._done?`${esc(correctVal)}/${esc(r.total)} (${esc(pctVal)}%)`:`${esc(r.correct)}/${(r.results||[]).length||0}`;
+      h+=`<tr style="cursor:pointer" onclick="adminDetail(${i})"><td>${esc(r.passageTitle)}</td><td>Phase ${esc(r.phase)}</td><td style="color:${col};font-weight:700">${cntDisp}</td><td>${doneTxt}</td><td class="muted">${dt}</td></tr>`;
     });
     h+='</table><div class="muted" style="margin-top:8px">행을 누르면 문장별 상세를 볼 수 있어요</div></div>';
     $('stuBody').innerHTML=h;
@@ -425,22 +426,22 @@ function adminDetail(i){
   const r=(window.__stuRecs||[])[i];if(!r)return;
   const p=DATA.passages.find(x=>x.id===r.passageId);
   const det=r.detail||r.results||[];
-  const backBtn=`<span class="back-link" onclick="adminStudent('${sKey(r.name)}')">← 기록 목록</span>`;
+  const backBtn=`<span class="back-link" onclick="adminStudent(window.__stuNk)">← 기록 목록</span>`;
   if(!det.length && r.total!=null){
     // Phase III(요약문 완성): 문장(청크) 단위 기록이 없음 — 첫 시도 정답률 요약만 표시
     const pct=r.firstPct!=null?r.firstPct:0;
     const col=pct>=80?'#16a34a':pct>=60?'#E8A010':'#dc2626';
     const h=`<div class="card">${backBtn}
-      <h2 class="sec">${esc(r.passageTitle)} · Phase ${r.phase}</h2>
+      <h2 class="sec">${esc(r.passageTitle)} · Phase ${esc(r.phase)}</h2>
       <div class="muted" style="margin-bottom:10px">${r._done?'완료':'진행중'} · ${esc(r.name)}</div>
-      <div class="pill" style="background:${col}22;color:${col}">첫 시도 정답률 ${pct}% (${r.firstCorrect}/${r.total})</div>
+      <div class="pill" style="background:${col}22;color:${col}">첫 시도 정답률 ${esc(pct)}% (${esc(r.firstCorrect)}/${esc(r.total)})</div>
       <div class="muted" style="margin-top:10px">요약문 전체 완성 여부만 기록됩니다 — 문장(청크) 단위 상세는 이 단계에서 저장되지 않습니다.</div>
     </div>`;
     $('app').innerHTML=h;
     return;
   }
   let h=`<div class="card">${backBtn}
-    <h2 class="sec">${esc(r.passageTitle)} · Phase ${r.phase}</h2>
+    <h2 class="sec">${esc(r.passageTitle)} · Phase ${esc(r.phase)}</h2>
     <div class="muted" style="margin-bottom:10px">${r._done?'완료':'진행중'} · ${esc(r.name)}</div>
     <table class="tbl"><tr><th>문장</th><th>결과</th><th>시도</th></tr>`;
   const total=r.total||(p?p.questions.length:det.length);
@@ -450,7 +451,7 @@ function adminDetail(i){
     if(!d){res='미완료';sty='color:#94a3b8';}
     else if(d.correct){res='정답';sty='color:#16a34a;font-weight:700';}
     else{res='오답';sty='color:#dc2626;font-weight:700';}
-    const att=d?(d.attempts+'회'):'-';
+    const att=d?(esc(d.attempts)+'회'):'-';
     h+=`<tr><td>${qi+1}번 문장</td><td style="${sty}">${res}</td><td>${att}</td></tr>`;
   }
   h+='</table></div>';
