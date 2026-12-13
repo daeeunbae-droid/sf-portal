@@ -24,7 +24,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 |---|---|---|
 | 코드 | `git log` · `state.py` | 검사됨 |
 | 원격 | `python3 _tools/state/state.py --fetch` | **검사기 출력 참조** — 최초 동기화 2026-08-29 |
-| 배포(Pages) | 라이브 URL 실제 접속 | 2026-11-26 확인 — `SF_Word_Test_45.html` 200 · md5 로컬·HEAD 일치 · 실기기 OK(대은) |
+| 배포(Pages) | 라이브 URL 실제 접속 | 2026-11-26 확인 — `SF_Word_Test_45.html` 200 · md5 로컬·HEAD 일치 · 실기기 OK(대은) / 2026-12-14 `SF-Structure-Trainer.html` 갱신 — md5 일치, 실기기 확인 대기(대은) |
 | Firebase | 실기기만. `verify.js`는 `memStore`로 떼고 돌림 | **미확인** |
 
 「git이 사실」은 **코드에 한해서**다.
@@ -75,7 +75,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 ## 작업
 
 **Active (≤1): SFP-043 종이시험 모드 — P0·P1(보안·저장 기반)·P2(최초 시험)·P3(재시험·지연 확인·추적) 완료 — 브랜치에서 에뮬레이터 검증까지, 미배포 → 다음 = A12 → 임시 규칙 실저장 확인 → P4(출시) [#SFP-043-14]**
-작업 위치 = 로컬 브랜치 `sfp-043-paper`(`46`·`index.html` = 에뮬레이터 전용, `SF-Structure-Trainer.html` 관리자 화면 수정 = 운영 값 그대로 — GitHub에 백업 push, 배포 아님 [#SFP-043-15]). 출시 승인 전에는 `main`에 넣지 않는다. 운영 Firebase 접근·배포는 미승인.
+작업 위치 = 로컬 브랜치 `sfp-043-paper`(`46`·`index.html`, 둘 다 에뮬레이터 전용 — GitHub에 백업 push, 배포 아님 [#SFP-043-15]). 출시 승인 전에는 `main`에 넣지 않는다. 운영 Firebase 접근·배포는 미승인(예외: `SF-Structure-Trainer.html` 관리자 화면 수정만 먼저 배포 [#SFP-043-17]).
 
 | 상태 | 항목 |
 |---|---|
@@ -106,7 +106,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 | Z | 포털 대시보드 통계 계산 오류 — 오답 목록(배열)을 숫자로 더함 — 브랜치에서 해결 | 출시 |
 | AA | 학생 로그인·학생 ID 체계(SFP-043 범위 밖) — 상세는 비공개 계획서 | 대은 |
 | AC | Voca 뜻쓰기 채점 — 뜻이 여러 개인 단어에서 「1개만 써도 됩니다」일 때 뜻을 전부 쓰면 오답 처리됨 | 대은 |
-| AD | A12 — 같은 DB를 쓰는 구 앱 3개(sf-voca·sf-structure-trainer·sf-structure) 유지/은퇴. 결정 전 DB 경로를 막지 않는다 [#SFP-043-9] | 대은 |
+| AD | A12 — 같은 DB를 쓰는 구 앱 3개(sf-voca·sf-structure-trainer·sf-structure) 유지/은퇴 — 조사 완료, 결정 대기(상세는 작업대장). 결정 전 DB 경로를 막지 않는다 [#SFP-043-9] | 대은 |
 | AE | 임시 규칙 운영 적용 — 콘솔 게시됨(12-13), 게시본 대조·모의 실행 정상 · 다음 수업 뒤 관리자 목록에 새 기록이 생겼는지 확인. 상세는 비공개 문서 [#SFP-043-10] | 대은 |
 | AF | SFP-043 출시 전 점검 목록(콘솔·설정값 복원) — 상세는 비공개 규칙 문서 3-6 | 출시 |
 | AJ | Voca 3000 끊긴 듯한 뜻 82곳 — 교재 원본 대조 뒤 별도(출시 차단 아님). 뜻 오류 196곳은 46에서 수정됨, 그중 61은 출시 전 대은 확인. P4 전환 때 WB md5 불변식을 46 값으로(작업대장 SFP-043) [#SFP-043-16] | 대은 |
