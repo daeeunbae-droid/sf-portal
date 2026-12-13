@@ -10,7 +10,7 @@
 index: index.html
 voca_entry: SF_Word_Test_45.html
 structure_entry: SF-Structure-Trainer.html
-must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, .nojekyll, _tools/sfp012/verify.js
+must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, SF_Word_Test_46.html, .nojekyll, _tools/sfp012/verify.js
 wb_md5.Voca 3000: 919d8cdd01fd32a440c9a07f028f8278
 stale_ignore: STATE.md, CLAUDE.md, README.md
 ```
@@ -62,6 +62,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 `43` = 42 + 소스 「중등부 교과단어」(학년 → 교과서) · 중2 동아(이병민) 7과 71단어 [#SFP-040-1~3]
 `44` = 43 + 소스 「리딩튜터」(단어·뜻, 지문 문장 없음) Section 01-1~01-4·02-1 70단어 [#SFP-041-1~3]
 `45` = 44 + 모의고사 단어 회차 → 번호 선택 · 26년 10월 고1 21~24번 56단어 [#SFP-042-1·2] — 라이브 정본 · 라이브 전환 완료(라이브·실기기 확인)
+`46` = 45 + Firebase 대상 에뮬레이터 고정(**이 브랜치에만 있음** — `main`·라이브 금지) [#SFP-043-1]
 `44` = **롤백 스위치**(`TOOL_URL.voca` 한 줄) — 지우지 않는다 [#SFP-012-6]. `20`~`43`도 지우지 않는다.
 `15_2 / 16 / 17 / 19` = 무참조 구버전. **19는 지우지 않는다**(`verify.js`의 정답지). `18`은 결번.
 
