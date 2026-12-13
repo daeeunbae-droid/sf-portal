@@ -74,7 +74,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 ## 작업
 
 **Active (≤1): SFP-043 종이시험 모드 — P0·P1(보안·저장 기반)·P2(최초 시험)·P3(재시험·지연 확인·추적) 완료 — 브랜치에서 에뮬레이터 검증까지, 미배포 → 다음 = A12 → 임시 규칙 실저장 확인 → P4(출시) [#SFP-043-14]**
-작업 위치 = 로컬 브랜치 `sfp-043-paper`(`46`·`index.html` = 에뮬레이터 전용, `SF-Structure-Trainer.html` 관리자 화면 수정 = 운영 값 그대로 — GitHub에 백업 push, 배포 아님 [#SFP-043-15]). 출시 승인 전에는 `main`에 넣지 않는다. 운영 Firebase 접근·배포는 미승인.
+작업 위치 = 로컬 브랜치 `sfp-043-paper`(`46`·`index.html`, 둘 다 에뮬레이터 전용 — GitHub에 백업 push, 배포 아님 [#SFP-043-15]). 출시 승인 전에는 `main`에 넣지 않는다. 운영 Firebase 접근·배포는 미승인(예외: `SF-Structure-Trainer.html` 관리자 화면 수정만 먼저 배포 [#SFP-043-17]).
 
 | 상태 | 항목 |
 |---|---|
