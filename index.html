@@ -12,6 +12,7 @@
 <!-- ===== Firebase (sf-english-voca, 싱가포르) — 학생 프로필 연동 대비 ===== -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" onerror="console.warn('fb app load fail')"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js" onerror="console.warn('fb db load fail')"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" onerror="console.warn('fb auth load fail')"></script>
 
 <style>
 :root{
@@ -141,13 +142,13 @@ input[type=text]::placeholder{color:rgba(26,21,16,0.32);}
   font-family:'Noto Serif KR',serif;font-weight:700;
   font-size:18px;color:var(--ink);text-align:center;margin-bottom:18px;
 }
-#adminModal input[type=password]{
+#adminModal input{
   width:100%;padding:15px 16px;border:1px solid var(--border);
   border-radius:13px;background:#fff;font-size:16px;
   font-family:'Noto Sans KR',sans-serif;color:var(--ink);
   text-align:center;transition:.18s;
 }
-#adminModal input[type=password]:focus{
+#adminModal input:focus{
   outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim);
 }
 .top-bar{
@@ -449,9 +450,12 @@ input[type=text]::placeholder{color:rgba(26,21,16,0.32);}
 <div id="adminModal">
   <div class="admin-modal-box">
     <div class="admin-modal-title">🔐 선생님 로그인</div>
-    <input type="password" id="adminPwInput" placeholder="비밀번호" autocomplete="off"
+    <input type="email" id="adminIdInput" placeholder="이메일" autocomplete="username" style="margin-bottom:8px"
+           onkeydown="if(event.key==='Enter')document.getElementById('adminPwInput').focus()">
+    <input type="password" id="adminPwInput" placeholder="비밀번호" autocomplete="current-password"
            onkeydown="if(event.key==='Enter')checkAdminPw()">
-    <button class="btn btn-gold" style="margin-top:12px" onclick="checkAdminPw()">확인</button>
+    <div id="adminLoginMsg" role="alert" style="font-size:13px;font-weight:700;color:#c0392b;text-align:center;margin-top:8px"></div>
+    <button class="btn btn-gold" id="adminLoginBtn" style="margin-top:12px" onclick="checkAdminPw()">확인</button>
     <button class="btn btn-ghost" style="margin-top:8px" onclick="closeAdminModal()">취소</button>
   </div>
 </div>
@@ -473,18 +477,21 @@ input[type=text]::placeholder{color:rgba(26,21,16,0.32);}
    ============================================================ */
 
 // ── Firebase 초기화 (학생 프로필·오답 조회 대비) ──
+// [SFP-043] 격리 개발판 — Firebase 대상 = 이 PC의 에뮬레이터 고정. 운영 설정값은 출시 승인 때 main의 index.html에서 되살리고 AUTH_EMULATOR는 '' 로 바꾼다.
 const FC = {
-  apiKey:"AIzaSyA8vsxLDWXbLMEqmGSMyMnsWwttH_z_mrA",
-  authDomain:"sf-english-voca.firebaseapp.com",
-  databaseURL:"https://sf-english-voca-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId:"sf-english-voca",
-  storageBucket:"sf-english-voca.firebasestorage.app",
-  messagingSenderId:"152710937707",
-  appId:"1:152710937707:web:f72cf0212cd6bd6a58c52e"
+  apiKey:"emulator-only",
+  authDomain:"127.0.0.1",
+  databaseURL:"http://127.0.0.1:9000?ns=demo-sf-portal-default-rtdb",
+  projectId:"demo-sf-portal",
+  appId:"emulator-only"
 };
-let DB = null;
+const AUTH_EMULATOR = 'http://127.0.0.1:9099';
+let DB = null, AUTH = null;
 try{
-  if(typeof firebase !== 'undefined'){ firebase.initializeApp(FC); DB = firebase.database(); }
+  if(typeof firebase !== 'undefined'){
+    firebase.initializeApp(FC); DB = firebase.database();
+    if(typeof firebase.auth === 'function'){ AUTH = firebase.auth(); if(AUTH_EMULATOR) AUTH.useEmulator(AUTH_EMULATOR, {disableWarnings:true}); }
+  }
   else console.warn('Firebase SDK 미로드 — 프로필/오답 조회 없이 동작');
 }catch(e){ console.warn('fb init fail', e); }
 
@@ -504,6 +511,7 @@ function doLogin(){
   const nm = (el ? el.value : '').trim();
   if(!nm){ if(el) el.focus(); return; }
   S.name = nm;
+  if(AUTH) AUTH.signOut();   // [SFP-043] 학생이 쓰는 탭에 교사 로그인을 남기지 않는다
 
   // 학생 이름을 다음 툴이 이어받도록 저장 (Voca/Structure는 이름 기반 로그인)
   try{ sessionStorage.setItem('sf_student', nm); }catch(e){}
@@ -545,32 +553,35 @@ function openTool(key){
   window.scrollTo(0,0);
 }
 
-// ── 관리자 비밀번호 (포털이 직접 검증) ──
-const ADMIN_PW = '0411';
-
-// 관리자 로그인 모달 열기
+// ── 교사 로그인 (Firebase 이메일 계정) ── [SFP-043]
+// 세션 저장이라 같은 탭에서 여는 Voca 관리자도 로그인된 상태가 된다. 탭을 닫거나 허브에서 「나가기」를 누르면 풀린다.
 function openAdmin(){
-  const modal = document.getElementById('adminModal');
-  if(modal){ modal.style.display='flex'; }
-  const inp = document.getElementById('adminPwInput');
-  if(inp){ inp.value=''; setTimeout(()=>inp.focus(),100); }
+  if(AUTH && AUTH.currentUser){ showAdminHub(); return; }
+  document.getElementById('adminModal').style.display='flex';
+  document.getElementById('adminPwInput').value='';
+  document.getElementById('adminLoginMsg').textContent='';
+  setTimeout(()=>document.getElementById('adminIdInput').focus(),100);
 }
-function closeAdminModal(){
-  const modal = document.getElementById('adminModal');
-  if(modal) modal.style.display='none';
-}
-function checkAdminPw(){
-  const inp = document.getElementById('adminPwInput');
-  if(!inp) return;
-  if(inp.value === ADMIN_PW){
+function closeAdminModal(){ document.getElementById('adminModal').style.display='none'; }
+async function checkAdminPw(){
+  const id=document.getElementById('adminIdInput'), pw=document.getElementById('adminPwInput'), msg=document.getElementById('adminLoginMsg'), btn=document.getElementById('adminLoginBtn');
+  if(btn.disabled) return;
+  if(!id.value.trim()||!pw.value){ msg.textContent='이메일과 비밀번호를 입력해 주세요.'; return; }
+  if(!AUTH){ msg.textContent='로그인 기능을 불러오지 못했습니다. 새로고침해 주세요.'; return; }
+  btn.disabled=true; msg.textContent='';
+  try{
+    await AUTH.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+    await AUTH.signInWithEmailAndPassword(id.value.trim(), pw.value);
     closeAdminModal();
     showAdminHub();
-  }else{
-    inp.value='';
-    inp.placeholder='비밀번호가 틀렸습니다';
-    inp.style.borderColor='#c0392b';
-    setTimeout(()=>{ inp.placeholder='비밀번호'; inp.style.borderColor=''; },1500);
+  }catch(e){
+    const c=String(e&&e.code);
+    msg.textContent = c==='auth/network-request-failed' ? '인터넷 연결을 확인해 주세요.'
+      : c==='auth/too-many-requests' ? '시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.'
+      : '이메일 또는 비밀번호가 맞지 않습니다.';
+    pw.focus();
   }
+  pw.value=''; btn.disabled=false;
 }
 
 // 관리자 허브 화면 표시 (Voca 관리 / Structure 관리 두 카드)
@@ -584,13 +595,14 @@ function showAdminHub(){
 
 // 허브 → 로그인 화면으로 복귀
 function exitAdminHub(){
+  if(AUTH) AUTH.signOut();
   document.getElementById('adminHubView').style.display='none';
   document.getElementById('loginView').style.display='flex';
   window.scrollTo(0,0);
 }
 
 // 허브에서 관리 앱 열기 (Voca/Structure 공용)
-// Voca: 이미 비번 통과했으므로 ?admin=ok 로 바로 진입
+// Voca: ?admin=ok — 들어갈 수 있는지는 주소가 아니라 교사 로그인이 정한다 [SFP-043]
 // Structure: ?admin=1 (해당 앱이 자체 처리; 관리자 화면 없으면 그쪽에서 안내)
 function openAdminTool(key){
   const base = TOOL_URL[key];
@@ -648,10 +660,10 @@ function loadProfileAndStats(name){
       let total=0, wrong=0, retry=0;
       snap.forEach(c=>{
         const r=c.val()||{};
-        const t=(r.c||0)+(r.w||0);   // 맞음 + 틀림
+        const t=Number(r.t)||0, x=Math.max(0,t-(Number(r.c)||0));   // [SFP-043] 전체 − 맞음 = 틀림 (w는 오답 「목록」이라 더하면 안 된다)
         total += t;
-        wrong += (r.w||0);
-        if((r.w||0)>0) retry++;       // 틀린 게 있는 시험 = 재시험 후보
+        wrong += x;
+        if(x>0) retry++;              // 틀린 게 있는 시험 = 재시험 후보
       });
       if(total>0) document.getElementById('statTotal').textContent = total;
       if(wrong>=0) document.getElementById('statWrong').textContent = wrong;
