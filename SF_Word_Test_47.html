@@ -240,7 +240,7 @@ select{width:100%;padding:11px 12px;font-size:14px;border:2px solid #ddd;border-
 .pp-lab{display:block;font-size:13px;font-weight:700;color:#1B3A5C;margin:14px 0 6px}.pp-lab small{font-weight:400;color:#888}
 .pp-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #f1f5f9}
 .pp-info{min-width:0}.pp-info b{display:block;font-size:15px;color:#1B3A5C}.pp-info span{display:block;font-size:12px;color:#666;line-height:1.5;overflow-wrap:anywhere}
-.pp-btns{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:200px}
+.pp-btns{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:250px}
 .pp-btns button,.pp-chips button{font-family:inherit;font-size:13px;font-weight:700;border:1.5px solid #cbd5e1;border-radius:9px;background:#fff;color:#1B3A5C;padding:7px 11px;cursor:pointer}
 .pp-btns .pp-del{color:#dc2626;border-color:#fecaca}
 .pp-chips{display:flex;flex-wrap:wrap;gap:6px}.pp-chips button.on{background:#1B3A5C;border-color:#1B3A5C;color:#fff}
@@ -255,6 +255,15 @@ select{width:100%;padding:11px 12px;font-size:14px;border:2px solid #ddd;border-
 #ppCells button{display:flex;gap:8px;align-items:center;text-align:left;font-family:inherit;border:1.5px solid #e2e8f0;border-radius:10px;background:#fff;padding:8px;cursor:pointer;min-width:0}
 #ppCells b{font-size:17px;min-width:26px;text-align:center;color:#1B3A5C}#ppCells span{font-size:13px;font-weight:700;color:#334155;min-width:0;overflow-wrap:anywhere}#ppCells small{display:block;font-size:11px;font-weight:400;color:#888}
 #ppCells .on{background:#fef2f2;border-color:#dc2626}#ppCells .on b,#ppCells .on span{color:#dc2626}
+/* [SFP-044] 인쇄: A4 세로 한 장. 치수는 기존 Voca 80 양식 기준 */
+#ppPrint{position:fixed;inset:0;z-index:8000;background:#e5e7eb;display:flex;flex-direction:column}
+#ppPrint .pp-bar{background:#fff}#ppPrint .pp-bar .on{background:#1B3A5C;border-color:#1B3A5C;color:#fff}#ppPrint .pp-bar .go{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700}
+.pp-desk{flex:1;min-height:0;overflow:auto;padding:16px}
+.pp-a4{box-sizing:border-box;width:210mm;height:296.5mm;margin:0 auto;padding:13mm 10mm 10mm;background:#fff;color:#000;overflow:hidden;display:flex;flex-direction:column;font-family:Arial,'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;line-height:1.15;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.pp-ttl{flex:none;height:12mm;display:flex;align-items:center;justify-content:center;gap:5mm;font-size:18pt;font-weight:700}.pp-ttl em{font-style:normal;font-size:26pt;line-height:1;border:1.2mm solid #000;padding:1.5mm 5mm .1mm;letter-spacing:.2em;text-indent:.2em}
+.pp-meta{flex:none;height:6mm;display:flex;align-items:center;justify-content:space-between;gap:6mm;font-size:11pt;white-space:nowrap}.pp-meta>div{min-width:0;overflow:hidden}
+.pp-tbl{flex:1;min-height:0;display:grid;margin-top:1mm;overflow:hidden;box-sizing:border-box;padding:0 0 1.5pt 1.5pt}
+.pp-c{min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 1mm;margin:0 0 -.75pt -.75pt;border:.75pt solid #000;word-break:keep-all}.pp-c:nth-child(7n+4){border:0;min-height:5.3mm}.pp-c span{display:inline-block;max-width:100%;position:relative;top:.05em}.pp-meta>div>span{display:inline-block}.pp-c b,.pp-c.hd{font-weight:700}
 #ppShow{position:fixed;inset:0;z-index:8000;background:#fff;display:flex;flex-direction:column}
 .pp-bar{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid #e5e7eb;font-size:13px;color:#888}.pp-bar span{flex:1}
 .pp-bar button{font-family:inherit;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#475569;padding:6px 12px;cursor:pointer}
@@ -1764,7 +1773,8 @@ function loginErr(e){
 const PP_KEY='sfpaper/', PP_KEEP=30*86400000, PP_BOOK_DERIV='고등단어장 어원편';
 const PP_DELAY=7;   // 재시험 통과 뒤 며칠이 지나면 지연 확인 대상인가(날짜 기준) [#SFP-043-8]
 const PP_PH={first:'최초 시험',retest:'재시험',check:'지연 확인'};
-let P={view:'home',next:'setup',kind:'first',hist:null,scope:'last',m:0,filterSt:'',stu:null,list:null,filter:'',reg:null,book:'',units:[],n:20,rate:0,deriv:false,pick:null,id:null,msg:'',online:null,offset:0,watch:null,cloud:null,cloudErr:'',full:false};
+let P={view:'home',next:'setup',kind:'first',hist:null,scope:'last',m:0,filterSt:'',stu:null,list:null,filter:'',reg:null,book:'',units:[],n:20,rate:0,deriv:false,pick:null,id:null,msg:'',online:null,offset:0,watch:null,cloud:null,cloudErr:'',full:false,key:false,no:''};
+const PP_MAX=80;   // 한 장에 들어가는 최대 문항 수 [#SFP-044-3]
 
 // --- 보관 ---
 // 시험지 = {id, s 이름, sk 학생키, bk 교재, rg 단원[], dv 파생어 포함, ph 단계, created,
@@ -1836,6 +1846,15 @@ function ppAll(){
 }
 const ppUnsaved=x=>x.status!=='saved'||x.draft!==null;
 const ppRange=x=>x.bk+' '+(x.ph==='first'?x.rg.join(', '):PP_PH[x.ph]);
+// 짧은 시험지 번호: 시험지ID에서 계산한다(저장하지 않음) → 어느 기기에서 언제 뽑아도 같다. 드물게 겹치면 찾을 때 둘 다 알려 준다.
+function ppNo(id){ let x=2166136261; for(const c of id){ x=Math.imul(x^c.charCodeAt(0),16777619)>>>0; } return String(10000+x%90000); }
+// 이어진 단원은 묶는다(p1, p2, p3 → p1~p3)
+function ppUnits(x){
+  const at=WB[x.bk]?vocaPages(WB[x.bk]):[], run=[];
+  x.rg.forEach(u=>{ const i=at.indexOf(u), l=run[run.length-1]; if(l&&i>=0&&l.i+1===i){ l.i=i; l.b=u; l.n++; } else run.push({a:u,b:u,i,n:1}); });
+  const t=run.flatMap(r=>r.n===1?[r.a]:r.n===2?[r.a,r.b]:[r.a+'~'+r.b]);
+  return t.length>8?t.slice(0,7).join(', ')+` 외 ${t.length-7}곳`:t.join(', ');
+}
 const ppDay=t=>{ const d=new Date(t); return (d.getFullYear()===new Date().getFullYear()?'':d.getFullYear()+'/')+(d.getMonth()+1)+'/'+d.getDate(); };
 const ppWhen=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
 
@@ -1852,7 +1871,7 @@ function ppGo(view,msg){ P.view=view; P.msg=msg||''; R(); window.scrollTo(0,0); 
 function ppLeave(){ S.sc='admin'; R(); }
 function rPaper(a){
   if(!TEACHER){ S.sc='login'; R(); adminLogin(); return; }
-  ({home:ppHome,student:ppStudent,setup:ppSetup,preview:ppPreview,show:ppShow,grade:ppGrade,confirm:ppConfirm,track:ppTrackView})[P.view](a);
+  ({home:ppHome,student:ppStudent,setup:ppSetup,preview:ppPreview,show:ppShow,print:ppPrint,grade:ppGrade,confirm:ppConfirm,track:ppTrackView})[P.view](a);
 }
 const ppHead=(t,back)=>`<div class="fb mb12"><div style="font-size:18px;font-weight:800;color:#1B3A5C">${t}</div><button class="btn bo" style="padding:6px 14px;font-size:12px;width:auto" onclick="${back}">← 뒤로</button></div>${P.msg?`<div class="pp-msg" role="status">${hEsc(P.msg)}</div>`:''}`;
 
@@ -1861,16 +1880,24 @@ function ppHome(a){
   const all=ppAll(), by=s=>all.filter(x=>x.status===s), wait=by('pending'), open=by('open'), done=by('saved');
   const state=x=>x.status==='saved'?`<span class="pp-ok">저장됨 ${ppWhen(x.savedAt)} · ${x.q.length-x.wrong.length}/${x.q.length}${x.draft?' · 고치던 채점이 남아 있음':''}</span>`
     :x.status==='pending'?`<span class="pp-bad">저장 안 됨 — ${hEsc(x.err||'서버 확인을 기다리는 중입니다.')}</span>`:`<span${x.up===x.gradedAt?'':' class="pp-bad"'}>${x.draft?'채점하던 중':'채점 전'} · ${x.up===x.gradedAt?'서버에 보관됨':'이 기기에만 있음'}</span>`;
-  const row=x=>`<div class="pp-row"><div class="pp-info"><b>${hEsc(x.s)}</b><span>${hEsc(ppRange(x))} · ${x.q.length}문항 · ${ppWhen(x.created)}</span>${state(x)}</div>
-    <div class="pp-btns">${x.status==='open'?`<button onclick="ppOpen(${jsArg(x.id)},'show')">제시</button>`:''}${x.status==='pending'?`<button onclick="ppRetry(${jsArg(x.id)})">다시 저장</button>`:''}<button onclick="ppOpen(${jsArg(x.id)},'grade')">${x.status==='open'?'채점':'채점 수정'}</button>${x.status==='open'?`<button class="pp-del" onclick="ppDelete(${jsArg(x.id)})">삭제</button>`:''}</div></div>`;
+  const row=x=>`<div class="pp-row"><div class="pp-info"><b>${hEsc(x.s)}</b><span>${hEsc(ppRange(x))} · ${x.q.length}문항 · ${ppWhen(x.created)} · <i style="font-style:normal;white-space:nowrap">번호 ${ppNo(x.id)}</i></span>${state(x)}</div>
+    <div class="pp-btns">${x.status==='open'?`<button onclick="ppOpen(${jsArg(x.id)},'show')">제시</button>`:''}${x.q.length<=PP_MAX?`<button onclick="P.key=false;ppOpen(${jsArg(x.id)},'print')">인쇄</button>`:''}${x.status==='pending'?`<button onclick="ppRetry(${jsArg(x.id)})">다시 저장</button>`:''}<button onclick="ppOpen(${jsArg(x.id)},'grade')">${x.status==='open'?'채점':'채점 수정'}</button>${x.status==='open'?`<button class="pp-del" onclick="ppDelete(${jsArg(x.id)})">삭제</button>`:''}</div></div>`;
   const card=(t,l,extra)=>l.length?`<div class="card"><div class="fb"><div class="pp-h">${t} ${l.length}건</div>${extra||''}</div>${l.map(row).join('')}</div>`:'';
-  const left=all.filter(ppUnsaved).length;
+  const left=all.filter(ppUnsaved).length, typing=document.activeElement&&document.activeElement.id==='ppNo';
   const note=P.full?'이 브라우저의 저장 공간이 모자라 다른 기기의 시험지를 모두 가져오지 못했습니다.':P.cloudErr?'다른 기기의 시험지를 불러오지 못했습니다 — '+P.cloudErr:!P.online?'인터넷이 끊겨 있습니다. 이 기기에 있는 시험지만 보입니다.':!P.cloud?'다른 기기의 시험지를 확인하는 중…':'';
   a.innerHTML=ppHead('📝 종이시험','ppLeave()')+`<div style="display:flex;gap:8px" class="mb12"><button class="btn bn" onclick="ppNew('setup')">새 시험지 만들기</button><button class="btn bo" onclick="ppNew('track')">학생별 추적</button></div>`
-    +(note?`<div class="pp-msg" role="status">${hEsc(note)}</div>`:'')+card('저장 대기',wait,`<button class="btn bo" style="width:auto;padding:6px 12px;font-size:12px" onclick="ppRetryAll()">모두 다시 저장</button>`)+card('채점 전 시험지',open)+card('최근 저장',done.slice(0,20))
+    +(note?`<div class="pp-msg" role="status">${hEsc(note)}</div>`:'')
+    +(all.length?`<div class="card"><label class="pp-h" for="ppNo" style="display:block">시험지 번호로 채점하기</label><div style="display:flex;gap:8px"><input type="text" id="ppNo" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="종이 위쪽의 다섯 자리 번호" value="${hEsc(P.no)}" oninput="P.no=this.value" onkeydown="if(event.key==='Enter')ppFind()"><button class="btn bn" style="width:auto;flex:none;white-space:nowrap;padding:0 18px" onclick="ppFind()">열기</button></div></div>`:'')
+    +card('저장 대기',wait,`<button class="btn bo" style="width:auto;padding:6px 12px;font-size:12px" onclick="ppRetryAll()">모두 다시 저장</button>`)+card('채점 전 시험지',open)+card('최근 저장',done.slice(0,20))
     +`<div class="card"><div class="pp-h">백업</div><div class="pp-note">시험지는 서버에 보관되어 다른 기기에서 교사 로그인을 해도 그대로 보입니다. 「이 기기에만 있음」이 사라지지 않으면 백업을 받아 두세요. 백업 파일에는 학생 이름과 정답이 들어 있으니 다른 사람이 볼 수 없는 곳에 두세요.</div>
       <div style="display:flex;gap:8px"><button class="btn bo" ${left?'':'disabled'} onclick="ppBackup()">백업 받기 (${left}건)</button><button class="btn bo" onclick="document.getElementById('ppFile').click()">불러오기</button></div>
       <input type="file" id="ppFile" accept=".json,application/json" style="display:none" onchange="ppRestore(this.files[0])"></div>`;
+  if(typing){ const e=document.getElementById('ppNo'); if(e){ e.focus(); e.setSelectionRange(e.value.length,e.value.length); } }   // 다른 기기 소식으로 다시 그려도 쓰던 번호를 잃지 않는다
+}
+function ppFind(){
+  const no=P.no.trim(), l=ppAll().filter(x=>ppNo(x.id)===no); if(!no) return;
+  if(l.length===1){ P.no=''; ppOpen(l[0].id,'grade'); return; }
+  ppGo('home',l.length?`번호가 ${no}인 시험지가 ${l.length}건입니다: ${l.map(x=>x.s+' '+ppWhen(x.created)).join(' / ')}. 아래 목록에서 골라 주세요.`:`번호가 ${no}인 시험지를 찾지 못했습니다. 번호를 확인해 주세요.`);
 }
 function ppOpen(id,view){ P.id=id; ppGo(ppGet(id)?view:'home'); }
 async function ppDelete(id){
@@ -2049,14 +2076,14 @@ function ppSetupAgain(){   // 재시험·지연 확인: 교재 → 후보 자동
   const wait=ppHistWait(); if(wait) return wait;
   const cnt=b=>ppCands(P.kind,b).all.length, books=ppBooks(); if(!books.includes(P.book)) P.book=books.slice().reverse().find(cnt)||books.find(b=>ppCands(P.kind,b).held)||'';
   if(!P.book) return `<div class="pp-note mt12">${P.kind==='retest'?'다시 볼 오답이 없습니다.':`재시험을 통과한 지 ${PP_DELAY}일이 지난 단어가 없습니다.`}</div>`;
-  const c=ppCands(P.kind,P.book), use=P.kind==='retest'&&P.scope==='last'?c.last:c.all, n=Math.min(200,use.length);
+  const c=ppCands(P.kind,P.book), use=P.kind==='retest'&&P.scope==='last'?c.last:c.all, n=Math.min(PP_MAX,use.length);
   P.m=P.m?Math.min(P.m,n):n;
   return `<div class="pp-lab">교재</div><div class="pp-chips">${books.map(b=>`<button class="${b===P.book?'on':''}" onclick="P.book=${jsArg(b)};P.m=0;R()">${hEsc(b)} ${cnt(b)}</button>`).join('')}</div>
     ${P.kind==='retest'&&c.all.length?`<div class="pp-lab">단어</div><div class="pp-chips"><button class="${P.scope==='last'?'on':''}" onclick="P.scope='last';P.m=0;R()">가장 최근 오답 ${c.last.length}개 (${ppDay(c.lastAt)})</button><button class="${P.scope==='all'?'on':''}" onclick="P.scope='all';P.m=0;R()">남은 오답 모두 ${c.all.length}개</button></div>`:''}
     ${P.kind==='check'?`<div class="pp-note mt12">재시험을 통과한 지 ${PP_DELAY}일이 지난 단어 ${c.all.length}개</div>`:''}
     ${c.held?`<div class="pp-note mt8">채점 전 시험지에 이미 든 단어 ${c.held}개는 뺐습니다.</div>`:''}
-    ${n?`<label class="pp-lab" for="ppM">문항 수</label><input type="number" id="ppM" class="pp-num" min="1" max="${n}" value="${P.m}" onchange="P.m=Math.min(${n},Math.max(1,parseInt(this.value)||${n}));this.value=P.m">`:''}
-    <button class="btn bn mt12" ${n?'':'disabled'} onclick="ppDraw()">미리보기</button>`;
+    ${n?`<label class="pp-lab" for="ppM">문항 수</label><input type="number" id="ppM" class="pp-num" min="1" max="${n}" value="${P.m}" oninput="ppCount(this)" onchange="if(ppCount(this)){P.m=Math.min(${n},Math.max(1,parseInt(this.value)||${n}));this.value=P.m}"><div id="ppOver" class="pp-bad" role="alert" style="font-size:13px;margin-top:6px"></div>${use.length>PP_MAX?`<div class="pp-note mt8">한 장에 최대 ${PP_MAX}문항입니다. 남는 ${use.length-PP_MAX}개는 다음 시험지에 낼 수 있습니다.</div>`:''}`:''}
+    <button class="btn bn mt12" id="ppGoBtn" ${n?'':'disabled'} onclick="ppDraw()">미리보기</button>`;
 }
 function ppSetup(a){
   const us=P.kind==='first'&&P.book?vocaPages(WB[P.book]):[];
@@ -2065,13 +2092,18 @@ function ppSetup(a){
     ${P.kind!=='first'?ppSetupAgain():`<div class="pp-lab">교재</div><div class="pp-chips">${Object.keys(WB).map(b=>`<button class="${b===P.book?'on':''}" onclick="ppSetBook(${jsArg(b)})">${hEsc(b)}</button>`).join('')}</div>
     ${P.book===PP_BOOK_DERIV?`<div class="pp-lab">범위</div><div class="pp-chips"><button class="${P.deriv?'':'on'}" onclick="P.deriv=false;R()">표제어만</button><button class="${P.deriv?'on':''}" onclick="P.deriv=true;R()">파생어 포함</button></div>`:''}
     ${P.book?`<div class="pp-lab">단원 <small>${P.units.length}개 선택</small></div><div class="pp-chips pp-units">${us.map(u=>`<button class="${P.units.includes(u)?'on':''}" onclick="ppUnit(${jsArg(u)})">${hEsc(u)}</button>`).join('')}</div>
-    <label class="pp-lab" for="ppN">문항 수</label><input type="number" id="ppN" class="pp-num" min="1" max="200" value="${P.n}" onchange="P.n=Math.min(200,Math.max(1,parseInt(this.value)||20));this.value=P.n">
+    <label class="pp-lab" for="ppN">문항 수</label><input type="number" id="ppN" class="pp-num" min="1" max="${PP_MAX}" value="${P.n}" oninput="ppCount(this)" onchange="if(ppCount(this)){P.n=Math.max(1,parseInt(this.value)||20);this.value=P.n}"><div id="ppOver" class="pp-bad" role="alert" style="font-size:13px;margin-top:6px"></div>
     <div class="pp-lab">뜻 쓰기 비율 <small>영어를 보고 한글 뜻을 쓰는 문항</small></div><div class="pp-chips">${PP_RATES.map(x=>`<button class="${x===P.rate?'on':''}" aria-pressed="${x===P.rate}" onclick="ppRate(${x})">${x?x+'%':'자동'}</button>`).join('')}</div>
     <div class="pp-note mt8">${P.rate===100?'모든 단어를 뜻 쓰기로 냅니다.':P.rate?`헷갈리는 단어는 모두 뜻 쓰기로 내고, 나머지 단어의 ${P.rate}%도 뜻 쓰기로 냅니다.`:'헷갈리는 단어만 뜻 쓰기로 냅니다.'}</div>`:''}
-    <button class="btn bn mt12" ${P.units.length?'':'disabled'} onclick="ppDraw()">미리보기</button>`}</div>`;
+    <button class="btn bn mt12" id="ppGoBtn" ${P.units.length?'':'disabled'} onclick="ppDraw()">미리보기</button>`}</div>`;
 }
 function ppSetBook(b){ if(P.book!==b){ P.book=b; P.units=[]; P.deriv=false; } R(); }
 function ppUnit(u){ const y=document.querySelector('.pp-units').scrollTop, i=P.units.indexOf(u); i<0?P.units.push(u):P.units.splice(i,1); R(); document.querySelector('.pp-units').scrollTop=y; }
+function ppCount(el){   // 넘으면 미리보기를 막고 알린다
+  const over=parseInt(el.value)>PP_MAX, b=document.getElementById('ppGoBtn');
+  document.getElementById('ppOver').textContent=over?`시험지 한 장에는 최대 ${PP_MAX}문항까지 들어갑니다. ${PP_MAX} 이하로 적어 주세요.`:'';
+  b.disabled=over||(P.kind==='first'&&!P.units.length); return !over;
+}
 function ppRate(x){ const y=document.querySelector('.pp-units').scrollTop; P.rate=x; R(); document.querySelector('.pp-units').scrollTop=y; }
 function ppDraw(){
   const order=WB[P.book]?vocaPages(WB[P.book]):[], at=u=>order.indexOf(u);
@@ -2098,7 +2130,7 @@ function ppCreate(){
   const x={id:DB.ref('results').push().key,s:P.stu.s,sk:P.stu.sk,bk:P.book,rg:P.pick.rg,dv:P.pick.dv,ph:P.kind,created:Date.now(),
     q:sh(P.pick.q).map((w,i)=>({n:i+1,en:w.en,ko:w.ko,u:w.u,tp:w.tp,...(P.kind==='first'?{}:{from:w.from})})),status:'open',wrong:[],draft:null,rev:0,gradedAt:0,savedAt:0,err:''};
   try{ ppPut(x); if(!ppGet(x.id)) throw new Error('형식 검사 실패'); }catch(e){ P.msg='시험지를 이 브라우저에 보관하지 못해 만들지 않았습니다. 브라우저 저장 공간을 확인해 주세요.'; R(); return; }
-  ppUp(x.id); P.pick=null; ppGo('home','시험지를 만들었습니다. 「제시」를 누르면 학생에게 보일 화면이 열립니다.');
+  ppUp(x.id); P.pick=null; ppGo('home','시험지를 만들었습니다. 「제시」는 화면으로 보여 주기, 「인쇄」는 종이로 뽑기입니다.');
 }
 
 // --- 제시: 번호 + 한글 뜻(뜻 쓰기 문항은 영어)만. 이 화면에는 정답을 아예 넣지 않는다. 끝내면 정답이 없는 홈으로 간다 ---
@@ -2117,6 +2149,40 @@ function ppFit(){
 function ppFull(){ const e=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else if(e.requestFullscreen) e.requestFullscreen().catch(()=>{}); }
 function ppShowEnd(){ if(document.fullscreenElement) document.exitFullscreen(); ppGo('home'); }
 
+// --- 인쇄 [SFP-044]: 시험지·답지. 시험지를 만들 때 정한 번호 순서 그대로(다시 섞지 않는다). 시험지 쪽에는 정답을 아예 넣지 않는다 ---
+function ppPrint(a){
+  const x=ppGet(P.id); if(!x||x.q.length>PP_MAX){ ppGo('home'); return; }
+  const n=x.q.length, rows=Math.ceil(n/2), key=P.key, pt=Math.round(2*Math.min(16,Math.max(11,16-(rows-20)/4)))/2;   // 80문항 11pt ~ 40문항 이하 16pt
+  const r=x.q.filter(q=>q.tp==='mean').length/n, qw=24-6*r, aw=18+6*r;   // 한글 뜻이 들어가는 칸을 넓게. 모두 뜻 쓰기면 양식과 같은 18:24
+  const en=t=>`<b>${hEsc(t)}</b>`, c=t=>`<div class="pp-c"><span>${t}</span></div>`, gap='<div class="pp-c"></div>', hd=['No','문제','답'].map(t=>`<div class="pp-c hd" style="font-size:11pt"><span>${t}</span></div>`).join('');
+  const cells=q=>{ if(!q) return c('').repeat(3); const m=q.tp==='mean'; return c(q.n)+c(m?en(q.en):hEsc(q.ko))+c(key?(m?hEsc(q.ko):en(q.en)):''); };
+  const cols=`9mm minmax(0,${qw}fr) minmax(0,${aw}fr)`, tbl=`<div class="pp-tbl" style="grid-template-columns:${cols} 2mm ${cols};grid-template-rows:6.5mm repeat(${rows},minmax(min-content,1fr));font-size:${pt}pt">${hd+gap+hd}${Array.from({length:rows},(_,i)=>cells(x.q[i])+gap+cells(x.q[i+rows])).join('')}</div>`;
+  const d=new Date(x.created);
+  a.innerHTML=`<style>@page{size:A4 portrait;margin:0}@media print{html,body,#app{margin:0!important;padding:0!important;max-width:none!important;min-height:0!important;background:#fff!important}#ppPrint{position:static;display:block;background:#fff}#ppPrint .pp-bar{display:none}.pp-desk{padding:0;overflow:visible}.pp-a4{margin:0;box-shadow:none}}</style>
+    <div id="ppPrint"><div class="pp-bar"><button class="${key?'':'on'}" aria-pressed="${!key}" onclick="P.key=false;R()">시험지</button><button class="${key?'on':''}" aria-pressed="${key}" onclick="P.key=true;R()">답지</button><span></span><button class="go" onclick="window.print()">${key?'답지':'시험지'} 인쇄</button><button onclick="ppGo('home')">닫기</button></div>
+    <div class="pp-desk"><div class="pp-a4"><div class="pp-ttl">단어 테스트${key?'<em>답지</em>':''}</div>
+      <div class="pp-meta"><div><span>${hEsc(x.bk)} · ${hEsc(ppUnits(x))}${x.dv&&x.ph==='first'?' (파생어 포함)':''} · ${PP_PH[x.ph]} · ${n}문항</span></div><div style="flex:none">${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.</div></div>
+      <div class="pp-meta"><div><span>이름 &nbsp;<b>${hEsc(x.s)}</b></span></div><div style="flex:none">시험지 번호 <b>${ppNo(x.id)}</b></div></div>
+      ${tbl}</div></div></div>`;
+  ppShrink(a);
+}
+// 긴 뜻은 두 줄이 되고 그 줄만 높아진다. 그래도 한 장을 넘으면 높은 칸의 글자부터 줄이되, 먼저 모두 8pt까지만, 모자라면 7pt, 6pt까지 → 몇 칸만 깨알이 되지 않게. 낱말 하나가 칸보다 넓을 때도 줄인다.
+function ppShrink(a){
+  const tbl=a.querySelector('.pp-tbl'), low=tbl.querySelector('.pp-c:nth-child(7n+4):not(:nth-child(4))').offsetWidth/2*5.3;   // 줄의 최소 높이(5.3mm, 틈 칸의 폭 2mm로 잰다). 이보다 낮은 칸은 줄여도 소용없다
+  const all=[...a.querySelectorAll('.pp-c:not(.hd)>span,.pp-meta>div>span')].filter(s=>s.textContent).map(s=>({s,b:s.parentNode,f:Math.round(parseFloat(getComputedStyle(s).fontSize)*1.5)/2}));
+  const down=o=>{ o.f-=.5; o.s.style.fontSize=o.f+'pt'; if(o.f<=6) o.s.style.overflowWrap='anywhere'; };
+  for(let k=0,min=8;k<500;k++){
+    let l=all.filter(o=>o.f>6&&(o.s.scrollWidth>o.s.offsetWidth||o.s.offsetWidth>o.b.clientWidth));
+    if(!l.length){
+      if(tbl.scrollHeight<=tbl.clientHeight) return;
+      const h=all.filter(o=>o.f>min&&o.b.className==='pp-c').map(o=>[o,o.s.offsetHeight]).filter(x=>x[1]>low), top=Math.max(...h.map(x=>x[1]));
+      if(!h.length){ if(min<=6) return; min--; continue; }
+      l=h.filter(x=>x[1]>=top-1).map(x=>x[0]);
+    }
+    l.forEach(down);
+  }
+}
+
 // --- 채점 ---
 // "3 7 12" · "3,7" · "10-12" → {nums, err}. 범위 밖·중복·알 수 없는 글자는 err로 알리고 그 부분만 nums에서 뺀다.
 function ppParse(text,max){
@@ -2134,7 +2200,7 @@ function ppParse(text,max){
 const ppNow=x=>x.draft||x.wrong;
 function ppGrade(a){
   const x=ppGet(P.id); if(!x){ ppGo('home'); return; }
-  a.innerHTML=ppHead('채점',"ppGo('home')")+`<div class="card"><div class="pp-h">${hEsc(x.s)} · ${hEsc(ppRange(x))}</div>
+  a.innerHTML=ppHead('채점',"ppGo('home')")+`<div class="card"><div class="pp-h">${hEsc(x.s)} · ${hEsc(ppRange(x))} · 번호 ${ppNo(x.id)}</div>
     <label class="pp-lab" for="ppIn">틀린 번호 <small>예: 3 7 12 또는 10-12</small></label><input type="text" id="ppIn" autocomplete="off" value="${ppNow(x).join(' ')}" oninput="ppType(this.value)" onkeydown="if(event.key==='Enter')ppToConfirm()">
     <div id="ppErr" class="pp-bad" role="alert"></div><div id="ppCnt" class="pp-note mt8"></div>
     <div id="ppCells">${x.q.map(q=>`<button id="ppc${q.n}" onclick="ppToggle(${q.n})"><b>${q.n}</b><span>${hEsc(q.tp==='mean'?q.ko:q.en)}<small>${hEsc(q.tp==='mean'?q.en:q.ko)}${ppTag(q)}</small></span></button>`).join('')}</div>
