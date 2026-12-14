@@ -4,7 +4,7 @@
 > **덮어쓴다** — 이유는 결정로그, 사건은 작업대장. **4KB는 경보선**(넘으면 사실을 빼지 말고 구조를 다시 본다).
 > **공개 저장소다** — 민감 항목은 제목만, 상세는 비공개 문서.
 
-**갱신** 2026-12-14 (SFP-043 P3) · **기준선** 2026-08-26 실물 대조 = `검증됨` (단 Firebase는 미확인)
+**갱신** 2026-12-14 (SFP-045) · **기준선** 2026-08-26 코드 실물 대조 = `검증됨` (그때 Firebase는 대상 밖 — 지금 상태는 아래 표)
 
 ```state-check
 index: index.html
@@ -25,9 +25,19 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 | 코드 | `git log` · `state.py` | 검사됨 |
 | 원격 | `python3 _tools/state/state.py --fetch` | **검사기 출력 참조** — 최초 동기화 2026-08-29 |
 | 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) |
-| Firebase | 실기기만. `verify.js`는 `memStore`로 떼고 돌림 | **미확인** |
+| Firebase | **자동검사 밖** — `state.py`·`verify.js`(`memStore`)는 못 본다. 콘솔 대조·실기기로만 | 아래 「Firebase — 실제로 확인한 것」 |
 
 「git이 사실」은 **코드에 한해서**다.
+
+**Firebase — 실제로 확인한 것** (자동검사가 아니라 사람이 확인한 결과. 상세는 작업대장 SFP-043~045)
+
+| 대상 | 에뮬레이터 | 운영 |
+|---|---|---|
+| 보안 규칙(본규칙 v0.2) | 확인 | 게시함(대은 2026-12-14) · **게시본 전문 대조 대기** |
+| 교사 로그인 · 종이시험 저장 · 시험지 기기 간 보기 | 확인 | 실기기 OK(대은 2026-12-14) |
+| 학생 Voca 시험 저장 | 확인 | 대은 「포털 확인 끝」(2026-12-14, 46 전환 때 — 항목별 회신은 아님) |
+| Structure 저장·관리자 화면 | 확인 | **미확인**(실기기·실데이터, 미결 F) |
+| `voca_sentence` · `voca3000` 오답칸 | 확인(저장 흐름) | **미확인**(쌓여 있는 기존 데이터의 모양) |
 
 ## 정본
 
@@ -70,12 +80,13 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 ## 불변식
 
 - `WB["Voca 3000"]` md5 · `.nojekyll` [#SFP-013-4] — 검사기가 대조
-- `RL` · `VOCA_SENTENCE_DATA` · `rAdmin` · Firebase `voca_sentence/*` · `voca3000/…/wrong/{YYYY-MM}` · `structure_trainer/results/*` — **미확인**(사람이 본다)
+- `RL` · `VOCA_SENTENCE_DATA` · `rAdmin` — `state.py`가 안 본다(사람이 본다)
+- Firebase `voca_sentence/*` · `voca3000/…/wrong/{YYYY-MM}` · `structure_trainer/results/*` 경로 모양 — 자동검사 밖. 확인 상태는 위 Firebase 표
 - `structure_trainer/results` **Phase III 레코드에는 `correct`·`pct`·`detail` 이 없다** — 관리자 화면이 `firstCorrect`·`firstPct` 로 폴백한다 [#SFP-016-1]
 
 ## 작업
 
-**Active (≤1): 없음 — 다음 작업은 대은 지정.** 직전 = SFP-044 종이시험 47(시험지 기기 간 보관 · 인쇄 · 출제 방향) 포털 전환·종이 출력 확인까지 끝나 닫음(2026-12-14) [#SFP-044-1~4]
+**Active (≤1): SFP-045 SF Study Board(교사용) 포털 편입 준비 — 기술 인계서 초안·규칙 초안(에뮬레이터 통과) 작성 → 다음 = 게시된 규칙 전문 대조(대은이 콘솔 원문 전달) → 일치하면 인계서 확정·SF-교재 Claude 제작 착수. 규칙 게시·배포는 미승인 [#SFP-045-1~3]**
 작업 위치 = `main`. 운영 Firebase 읽기·쓰기와 포털 전환은 대은 승인 뒤에만.
 
 | 상태 | 항목 |
@@ -127,6 +138,7 @@ Phase I/II `DATA.passages` = **17** · Phase III = **18**(+38번, 41-42는 41로
 | `SFP-043_P4_출시안내_v0.1.md` · `SFP-044_출시안내_v0.1.md` | 출시·롤백·로컬 수업을 할 때 |
 | `SFP-043_종이시험모드_구현계획_v0.1.md` | 종이시험 모드(46·47) 작업할 때 — **기준 문서** |
 | `SFP-043_Firebase규칙_원문과경로조사_v0.2.md` | Firebase 규칙·경로를 만질 때. 앱 4개의 쓰기 경로·임시 규칙·시험기 실행법 포함 |
+| `SFP-045_StudyBoard_기술인계_초안_v0.1.md` · `SFP-045_StudyBoard_가짜저장소_v0.1.js` | Study Board 저장·로그인·포털 반영을 할 때 |
 | `SFP-013_인계파일_v1_3.md` · `SFP-012_소급인계_…md` | 8/26 실물 대조 배경 (**계보 종료**, 참조 전용) |
 
 > **기본 진입 범위이지 금지 목록이 아니다.** 어긋날 때·근거가 부족할 때·과거 이유를 볼 때는 원문 검색 가능. 찾은 건 이 표에 추가.
