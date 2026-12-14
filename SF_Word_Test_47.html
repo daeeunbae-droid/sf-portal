@@ -1865,6 +1865,7 @@ function openPaper(){
     DB.ref('.info/serverTimeOffset').on('value',s=>{ P.offset=s.val()||0; });
   }
   try{ ppAll().filter(x=>!ppUnsaved(x)&&Date.now()-x.savedAt>PP_KEEP).forEach(x=>localStorage.removeItem(PP_KEY+x.id)); }catch(e){}
+  try{ const r=Number(localStorage.getItem(PP_RATE_KEY)); if(PP_RATES.includes(r)) P.rate=r; }catch(e){}
   S.sc='paper'; ppWatch(); ppMerge(); ppGo('home');
 }
 function ppGo(view,msg){ P.view=view; P.msg=msg||''; R(); window.scrollTo(0,0); }
@@ -1997,7 +1998,8 @@ function ppTells(a,b){
 }
 function ppTake(pool,n){ const q=[]; for(const w of sh(pool)){ if(q.length>=n) break; if(!q.some(x=>ppTells(x,w))) q.push(w); } return q; }
 // [SFP-044] 뜻 쓰기 비율(최초 시험만): 헷갈리는 단어(why 있음)는 언제나 뜻 쓰기, 나머지에서 rate%를 무작위로 뜻 쓰기로 바꾼다. 0 = 자동(바꾸지 않음).
-const PP_RATES=[0,30,50,100];
+const PP_RATES=[0,30,50,80,100], PP_RATE_KEY='sfpaper-rate';   // 고른 값은 이 기기에 기억해 다음 출제의 기본값으로 쓴다 [#SFP-044-4]
+const ppRateName=x=>x===100?'전부 뜻 쓰기':x?`뜻 쓰기 ${x}%`:'자동';
 function ppMix(pool,n,rate){
   if(!rate) return ppTake(pool,n);
   const mean=w=>({...w,tp:'mean'});
@@ -2093,7 +2095,7 @@ function ppSetup(a){
     ${P.book===PP_BOOK_DERIV?`<div class="pp-lab">범위</div><div class="pp-chips"><button class="${P.deriv?'':'on'}" onclick="P.deriv=false;R()">표제어만</button><button class="${P.deriv?'on':''}" onclick="P.deriv=true;R()">파생어 포함</button></div>`:''}
     ${P.book?`<div class="pp-lab">단원 <small>${P.units.length}개 선택</small></div><div class="pp-chips pp-units">${us.map(u=>`<button class="${P.units.includes(u)?'on':''}" onclick="ppUnit(${jsArg(u)})">${hEsc(u)}</button>`).join('')}</div>
     <label class="pp-lab" for="ppN">문항 수</label><input type="number" id="ppN" class="pp-num" min="1" max="${PP_MAX}" value="${P.n}" oninput="ppCount(this)" onchange="if(ppCount(this)){P.n=Math.max(1,parseInt(this.value)||20);this.value=P.n}"><div id="ppOver" class="pp-bad" role="alert" style="font-size:13px;margin-top:6px"></div>
-    <div class="pp-lab">뜻 쓰기 비율 <small>영어를 보고 한글 뜻을 쓰는 문항</small></div><div class="pp-chips">${PP_RATES.map(x=>`<button class="${x===P.rate?'on':''}" aria-pressed="${x===P.rate}" onclick="ppRate(${x})">${x?x+'%':'자동'}</button>`).join('')}</div>
+    <div class="pp-lab">출제 방향 <small>뜻 쓰기 = 영어를 보고 한글 뜻을 쓰는 문항</small></div><div class="pp-chips">${PP_RATES.map(x=>`<button class="${x===P.rate?'on':''}" aria-pressed="${x===P.rate}" onclick="ppRate(${x})">${ppRateName(x)}</button>`).join('')}</div>
     <div class="pp-note mt8">${P.rate===100?'모든 단어를 뜻 쓰기로 냅니다.':P.rate?`헷갈리는 단어는 모두 뜻 쓰기로 내고, 나머지 단어의 ${P.rate}%도 뜻 쓰기로 냅니다.`:'헷갈리는 단어만 뜻 쓰기로 냅니다.'}</div>`:''}
     <button class="btn bn mt12" id="ppGoBtn" ${P.units.length?'':'disabled'} onclick="ppDraw()">미리보기</button>`}</div>`;
 }
@@ -2104,7 +2106,7 @@ function ppCount(el){   // 넘으면 미리보기를 막고 알린다
   document.getElementById('ppOver').textContent=over?`시험지 한 장에는 최대 ${PP_MAX}문항까지 들어갑니다. ${PP_MAX} 이하로 적어 주세요.`:'';
   b.disabled=over||(P.kind==='first'&&!P.units.length); return !over;
 }
-function ppRate(x){ const y=document.querySelector('.pp-units').scrollTop; P.rate=x; R(); document.querySelector('.pp-units').scrollTop=y; }
+function ppRate(x){ const y=document.querySelector('.pp-units').scrollTop; P.rate=x; try{ localStorage.setItem(PP_RATE_KEY,x); }catch(e){} R(); document.querySelector('.pp-units').scrollTop=y; }
 function ppDraw(){
   const order=WB[P.book]?vocaPages(WB[P.book]):[], at=u=>order.indexOf(u);
   if(P.kind==='first'){
@@ -2121,7 +2123,7 @@ function ppPreview(a){
   const {pool,n,q}=P.pick, mean=q.filter(w=>w.tp==='mean').length, first=P.kind==='first', hard=q.filter(w=>w.why).length;
   const short=q.length>=n?'':pool.length<n?` 단어가 모자라 ${n}문항을 채우지 못했습니다.`:` ${n-q.length}개는 다른 문항이 답을 보여 주게 되어 남겨 두었습니다.${first?'':' 다음 시험지에 내면 됩니다.'}`;
   a.innerHTML=ppHead('미리보기',"ppGo('setup')")+`<div class="card"><div class="pp-h">${hEsc(P.stu.s)} · ${hEsc(P.book)} ${hEsc(first?P.pick.rg.join(', '):PP_PH[P.kind])}</div>
-    <div class="pp-note">단어 ${pool.length}개 중 <b>${q.length}개</b>를 골랐습니다.${mean?` 그중 ${mean}개는 영어를 보고 뜻을 쓰는 문항입니다${first&&P.rate?` (헷갈리는 단어 ${hard}개 + 비율로 고른 ${mean-hard}개)`:''}.`:''}${short} 번호는 시험지를 만들 때 섞어서 정합니다.</div>
+    <div class="pp-note">단어 ${pool.length}개 중 <b>${q.length}개</b>를 골랐습니다.${mean&&mean===q.length?' 모두 영어를 보고 뜻을 쓰는 문항입니다.':mean?` 그중 ${mean}개는 영어를 보고 뜻을 쓰는 문항입니다${first&&P.rate?` (헷갈리는 단어 ${hard}개 + 비율로 고른 ${mean-hard}개)`:''}.`:''}${short} 번호는 시험지를 만들 때 섞어서 정합니다.</div>
     <div style="display:flex;gap:8px" class="mb12"><button class="btn bo" onclick="ppDraw()">다시 뽑기</button><button class="btn bn" ${q.length?'':'disabled'} onclick="ppCreate()">시험지 만들기</button></div>
     ${q.map(w=>`<div class="pp-word"><b>${hEsc(w.en)}${ppTag(w)}</b><span>${hEsc(w.ko)}${w.why?` <small>${hEsc(w.why)}</small>`:''}</span></div>`).join('')||'<div class="pp-msg">출제할 수 있는 단어가 없습니다.</div>'}</div>`;
 }
