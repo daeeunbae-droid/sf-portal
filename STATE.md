@@ -10,7 +10,7 @@
 index: index.html
 voca_entry: SF_Word_Test_46.html
 structure_entry: SF-Structure-Trainer.html
-must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, SF_Word_Test_46.html, .nojekyll, _tools/sfp012/verify.js
+must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, SF_Word_Test_46.html, SF_Word_Test_47.html, .nojekyll, _tools/sfp012/verify.js
 wb_md5.Voca 3000: 781b26120f6edabae9f17e540cc8ad7d
 stale_ignore: STATE.md, CLAUDE.md, README.md
 ```
@@ -73,7 +73,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 
 ## 작업
 
-**Active (≤1): SFP-043 종이시험 모드 — P0·P1(보안·저장 기반)·P2(최초 시험)·P3(재시험·지연 확인·추적) 완료 · P4 출시 완료(2026-12-14, 46 라이브 · 실기기 확인) → 남은 것 = 테스트 기록 삭제 · 뜻 수정 61건 훑어보기(AJ) (대은) [#SFP-043-19·20]**
+**Active (≤1): SFP-044 종이시험 「뜻 쓰기 비율」(자동·30·50·100%) — `SF_Word_Test_47.html` 작성, 에뮬레이터 시험 통과 → 다음 = 47 라이브에 올리기(승인 대기) → 실기기 확인 → `TOOL_URL.voca` 한 줄 전환 [#SFP-044-1]**
 작업 위치 = 로컬 브랜치 `sfp-043-paper`(`46`·`index.html`, 둘 다 에뮬레이터 전용 — GitHub에 백업 push, 배포 아님 [#SFP-043-15]). 출시 승인 전에는 `main`에 넣지 않는다. 운영 Firebase 접근·배포는 미승인(예외: `SF-Structure-Trainer.html` 관리자 화면 수정만 먼저 배포 [#SFP-043-17]).
 
 | 상태 | 항목 |
@@ -107,6 +107,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 | AC | Voca 뜻쓰기 채점 — 뜻이 여러 개인 단어에서 「1개만 써도 됩니다」일 때 뜻을 전부 쓰면 오답 처리됨 | 대은 |
 | AD | 구 앱 3개 은퇴 완료(안내 페이지로 교체) — 남은 것: 다른 호스팅의 옛 사본 2곳 삭제(출시 차단 아님). 상세는 작업대장 [#SFP-043-18] | 대은 |
 | AL | 은퇴한 구 Structure 앱의 2021년 3월 모의 16세트(122문장)를 포털 Structure로 옮길지 — 급하지 않음 [#SFP-043-18] | 대은 |
+| AM | SFP-043 마무리 — 콘솔에서 테스트 학생 기록 삭제(종이시험 46은 2026-12-14 출시·실기기 확인 완료) [#SFP-043-20] | 대은 |
 | AF | SFP-043 출시 전 점검 목록(콘솔·설정값 복원) — 상세는 비공개 규칙 문서 3-6 | 출시 |
 | AJ | Voca 3000 끊긴 듯한 뜻 82곳 — 교재 원본 대조 뒤 별도(출시 차단 아님). 뜻 오류 196곳 수정본이 라이브(46). 그중 61은 대은 훑어보기 아직(작업대장 SFP-043) [#SFP-043-16] | 대은 |
 | AI | SFP-043 출시 차단 목록 — 상세는 비공개 규칙 문서 3-7 | 출시 |
