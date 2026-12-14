@@ -24,7 +24,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 |---|---|---|
 | 코드 | `git log` · `state.py` | 검사됨 |
 | 원격 | `python3 _tools/state/state.py --fetch` | **검사기 출력 참조** — 최초 동기화 2026-08-29 |
-| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 실기기 OK(대은), 전환 뒤 포털은 실기기 확인 대기(대은) · Structure는 실기기 확인 대기(대은) |
+| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) |
 | Firebase | 실기기만. `verify.js`는 `memStore`로 떼고 돌림 | **미확인** |
 
 「git이 사실」은 **코드에 한해서**다.
@@ -75,7 +75,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 
 ## 작업
 
-**Active (≤1): SFP-044 종이시험 47(시험지 기기 간 보관 · 인쇄 · 출제 방향) — 포털 전환까지 완료 → 다음 = 실제 종이(80문항·답지)와 전환 뒤 포털 실기기 확인(대은) → 닫기 [#SFP-044-1~4]**
+**Active (≤1): 없음 — 다음 작업은 대은 지정.** 직전 = SFP-044 종이시험 47(시험지 기기 간 보관 · 인쇄 · 출제 방향) 포털 전환·종이 출력 확인까지 끝나 닫음(2026-12-14) [#SFP-044-1~4]
 작업 위치 = `main`. 운영 Firebase 읽기·쓰기와 포털 전환은 대은 승인 뒤에만.
 
 | 상태 | 항목 |
