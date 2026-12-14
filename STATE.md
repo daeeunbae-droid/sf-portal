@@ -73,7 +73,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 
 ## 작업
 
-**Active (≤1): SFP-044 종이시험 「뜻 쓰기 비율」(자동·30·50·100%) — `SF_Word_Test_47.html` 작성, 에뮬레이터 시험 통과 → 다음 = 47 라이브에 올리기(승인 대기) → 실기기 확인 → `TOOL_URL.voca` 한 줄 전환 [#SFP-044-1]**
+**Active (≤1): SFP-044 종이시험 「뜻 쓰기 비율」(자동·30·50·100%) — `SF_Word_Test_47.html` 라이브에 올림(2026-12-14, md5 일치 · 포털 연결은 46) → 다음 = 실기기 확인(대은) → `TOOL_URL.voca` 한 줄 전환 [#SFP-044-1]**
 작업 위치 = 로컬 브랜치 `sfp-043-paper`(`46`·`index.html`, 둘 다 에뮬레이터 전용 — GitHub에 백업 push, 배포 아님 [#SFP-043-15]). 출시 승인 전에는 `main`에 넣지 않는다. 운영 Firebase 접근·배포는 미승인(예외: `SF-Structure-Trainer.html` 관리자 화면 수정만 먼저 배포 [#SFP-043-17]).
 
 | 상태 | 항목 |
