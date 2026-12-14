@@ -350,6 +350,7 @@ try{
       if(AUTH_EMULATOR) AUTH.useEmulator(AUTH_EMULATOR, {disableWarnings:true});
       authReady = new Promise(ok => AUTH.onAuthStateChanged(u => {
         TEACHER = u; ok();
+        if(!u) ppUnwatch();
         if(!u && (S.sc==='admin'||S.sc==='paper')){ S.sc='login'; S.adminStudent=null; S.adminOpenRec=null; R(); }
       }));
     }
@@ -1758,16 +1759,18 @@ function loginErr(e){
 }
 // ═══════════ [SFP-043 P2·P3] 종이시험 — 학생 선택 → 출제(최초·재시험·지연 확인) → 제시 → 채점 → 저장 → 추적 (교사 전용) ═══════════
 // 시험지는 만든 즉시 이 브라우저(localStorage)에 보관한다: 번호 → 단어 대응이 새로고침·재시작에도 그대로다.
+// [SFP-044] 같은 시험지를 서버 paper_sheets/{시험지ID}(교사만 읽고 씀)에도 두어 다른 기기에서 그대로 제시·채점한다. 브라우저 것은 인터넷이 끊겼을 때를 위해 계속 쓴다.
 // 저장은 언제나 시험지를 만들 때 받은 시험ID 자리에 덮어쓴다 → 몇 번을 눌러도 기록은 1개.
 const PP_KEY='sfpaper/', PP_KEEP=30*86400000, PP_BOOK_DERIV='고등단어장 어원편';
 const PP_DELAY=7;   // 재시험 통과 뒤 며칠이 지나면 지연 확인 대상인가(날짜 기준) [#SFP-043-8]
 const PP_PH={first:'최초 시험',retest:'재시험',check:'지연 확인'};
-let P={view:'home',next:'setup',kind:'first',hist:null,scope:'last',m:0,filterSt:'',stu:null,list:null,filter:'',reg:null,book:'',units:[],n:20,rate:0,deriv:false,pick:null,id:null,msg:'',online:null,offset:0};
+let P={view:'home',next:'setup',kind:'first',hist:null,scope:'last',m:0,filterSt:'',stu:null,list:null,filter:'',reg:null,book:'',units:[],n:20,rate:0,deriv:false,pick:null,id:null,msg:'',online:null,offset:0,watch:null,cloud:null,cloudErr:'',full:false};
 
 // --- 보관 ---
 // 시험지 = {id, s 이름, sk 학생키, bk 교재, rg 단원[], dv 파생어 포함, ph 단계, created,
 //          q[{n,en,ko,u,tp 방향 spell(뜻 보고 영어)|mean(영어 보고 뜻), from 재시험·확인일 때 이 단어를 불러온 시험ID}],
-//          status open(채점 전)|pending(저장 대기)|saved, wrong[] 확정한 틀린 번호, draft[]|null 확정 전 채점, rev 확정 횟수, gradedAt, savedAt, err}
+//          status open(채점 전)|pending(저장 대기)|saved, wrong[] 확정한 틀린 번호, draft[]|null 확정 전 채점, rev 확정 횟수, gradedAt, savedAt, err,
+//          up 서버가 받았다고 확인한 채점 시각(없으면 아직 이 기기에만 있다)}
 function ppValid(x){
   const str=v=>typeof v==='string'&&v.length>0&&v.length<300, nums=a=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(n=>Number.isInteger(n)&&n>=1&&n<=x.q.length);
   return !!x && /^[-\w]{20}$/.test(x.id) && str(x.s) && str(x.sk) && !/[.#$\/\[\]]/.test(x.sk) && str(x.bk) && Array.isArray(x.rg) && x.rg.length>0 && x.rg.every(str)
@@ -1777,6 +1780,56 @@ function ppValid(x){
 }
 function ppGet(id){ try{ const x=JSON.parse(localStorage.getItem(PP_KEY+id)); return ppValid(x)?x:null; }catch(e){ return null; } }
 function ppPut(x){ localStorage.setItem(PP_KEY+x.id, JSON.stringify(x)); }
+// --- 기기 간 보관 [SFP-044] ---
+// 서버에는 open·saved만 둔다(채점하던 번호 draft와 저장 대기 pending은 그 기기에만). 지운 시험지는 {del:시각}만 남긴다
+// → 서버에 아무것도 없으면 「아직 안 올린 것」, del이면 「다른 기기에서 지운 것」으로 헷갈리지 않는다.
+const PP_SHEETS='paper_sheets/', ppUping={};
+function ppOut(x){ return {id:x.id,s:x.s,sk:x.sk,bk:x.bk,rg:x.rg,dv:x.dv,ph:x.ph,created:x.created,q:x.q,status:x.status,wrong:x.wrong,rev:x.rev,gradedAt:x.gradedAt,savedAt:x.savedAt}; }
+function ppIn(id,r){
+  const list=v=>Object.values(v||{}), num=v=>Number(v)||0;   // 서버는 빈 배열을 지운다
+  const x={id,s:r.s,sk:r.sk,bk:r.bk,rg:list(r.rg),dv:r.dv===true,ph:r.ph,created:num(r.created),q:list(r.q),status:r.status==='saved'?'saved':'open',wrong:list(r.wrong),draft:null,rev:num(r.rev),gradedAt:num(r.gradedAt),savedAt:num(r.savedAt),err:'',up:num(r.gradedAt)};
+  return r.id===id&&ppValid(x)?x:null;
+}
+function ppWatch(){
+  if(P.watch||!DB||!TEACHER) return;
+  const ref=P.watch=DB.ref('paper_sheets'); P.cloudErr='';
+  ref.on('value',s=>{ P.cloud=s.val()||{}; ppMerge(true); },e=>{ if(P.watch===ref) ppUnwatch(ppWhy(e)); });
+}
+function ppUnwatch(err){ if(P.watch) P.watch.off(); P.watch=null; P.cloud=null; P.cloudErr=err||''; if(err&&S.sc==='paper'&&P.view==='home') R(); }
+// 서버와 이 브라우저를 맞춘다. 같은 시험지는 나중 채점이 이긴다. 저장 대기는 건드리지 않는다 — ppSave가 같은 기준으로 처리한다.
+function ppMerge(draw){
+  const sv=P.cloud; if(!sv||!TEACHER) return;
+  const seen=new Set(), up=[], old={}; P.full=false;
+  const put=x=>{ try{ ppPut(x); draw=true; }catch(e){ P.full=true; } };
+  ppAll().forEach(x=>{
+    seen.add(x.id); const r=sv[x.id];
+    if(x.status==='pending') return;
+    if(!r){ up.push(x.id); return; }
+    if(r.del){ if(x.draft===null){ localStorage.removeItem(PP_KEY+x.id); draw=true; } return; }
+    const y=ppIn(x.id,r); if(!y) return;
+    if(y.gradedAt>x.gradedAt) put({...x,status:y.status,wrong:y.wrong,rev:Math.max(x.rev,y.rev),gradedAt:y.gradedAt,savedAt:y.savedAt,err:'',up:y.gradedAt});
+    else if(y.gradedAt<x.gradedAt) up.push(x.id);
+    else if(x.up!==x.gradedAt) put({...x,up:x.gradedAt});
+  });
+  Object.keys(sv).forEach(id=>{
+    if(seen.has(id)||!sv[id]||sv[id].del) return;
+    const y=ppIn(id,sv[id]); if(!y) return;
+    if(y.status==='saved'&&Date.now()-y.savedAt>PP_KEEP) old[PP_SHEETS+id]={del:Date.now()}; else put(y);   // 저장하고 30일 지난 시험지는 치운다(결과 기록은 results에 그대로)
+  });
+  if(P.online&&Object.keys(old).length) DB.ref().update(old).catch(()=>{});
+  up.forEach(ppUp);
+  if(S.sc!=='paper') return;
+  if((P.view==='grade'||P.view==='confirm')&&!ppGet(P.id)) ppGo('home','다른 기기에서 지운 시험지라 채점 화면을 닫았습니다.');
+  else if(draw&&P.view==='home') R();
+}
+async function ppUp(id){
+  if(!DB||!TEACHER||ppUping[id]) return; ppUping[id]=1;
+  try{   // 그 사이 다른 기기가 지웠거나 더 나중에 채점했으면 덮지 않는다
+    const r=await DB.ref(PP_SHEETS+id).transaction(cur=>{ const y=ppGet(id); if(!y||y.status==='pending'||(cur&&(cur.del||(Number(cur.gradedAt)||0)>=y.gradedAt))) return; return ppOut(y); },undefined,false);
+    const v=r.snapshot.val(), y=ppGet(id);
+    if(v&&!v.del&&y&&(Number(v.gradedAt)||0)===y.gradedAt&&y.up!==y.gradedAt){ y.up=y.gradedAt; ppPut(y); if(S.sc==='paper'&&P.view==='home') R(); }
+  }catch(e){} finally{ delete ppUping[id]; }
+}
 function ppAll(){
   const o=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith(PP_KEY)){ const x=ppGet(k.slice(PP_KEY.length)); if(x) o.push(x); } }
   return o.sort((a,b)=>b.created-a.created);
@@ -1789,11 +1842,11 @@ const ppWhen=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric
 function openPaper(){
   if(P.online===null&&DB){
     P.online=false;
-    DB.ref('.info/connected').on('value',s=>{ P.online=s.val()===true; });
+    DB.ref('.info/connected').on('value',s=>{ P.online=s.val()===true; if(P.online){ ppWatch(); ppMerge(); } if(S.sc==='paper'&&P.view==='home') R(); });
     DB.ref('.info/serverTimeOffset').on('value',s=>{ P.offset=s.val()||0; });
   }
   try{ ppAll().filter(x=>!ppUnsaved(x)&&Date.now()-x.savedAt>PP_KEEP).forEach(x=>localStorage.removeItem(PP_KEY+x.id)); }catch(e){}
-  S.sc='paper'; ppGo('home');
+  S.sc='paper'; ppWatch(); ppMerge(); ppGo('home');
 }
 function ppGo(view,msg){ P.view=view; P.msg=msg||''; R(); window.scrollTo(0,0); }
 function ppLeave(){ S.sc='admin'; R(); }
@@ -1807,19 +1860,29 @@ const ppHead=(t,back)=>`<div class="fb mb12"><div style="font-size:18px;font-wei
 function ppHome(a){
   const all=ppAll(), by=s=>all.filter(x=>x.status===s), wait=by('pending'), open=by('open'), done=by('saved');
   const state=x=>x.status==='saved'?`<span class="pp-ok">저장됨 ${ppWhen(x.savedAt)} · ${x.q.length-x.wrong.length}/${x.q.length}${x.draft?' · 고치던 채점이 남아 있음':''}</span>`
-    :x.status==='pending'?`<span class="pp-bad">저장 안 됨 — ${hEsc(x.err||'서버 확인을 기다리는 중입니다.')}</span>`:`<span>${x.draft?'채점하던 중':'채점 전'}</span>`;
+    :x.status==='pending'?`<span class="pp-bad">저장 안 됨 — ${hEsc(x.err||'서버 확인을 기다리는 중입니다.')}</span>`:`<span${x.up===x.gradedAt?'':' class="pp-bad"'}>${x.draft?'채점하던 중':'채점 전'} · ${x.up===x.gradedAt?'서버에 보관됨':'이 기기에만 있음'}</span>`;
   const row=x=>`<div class="pp-row"><div class="pp-info"><b>${hEsc(x.s)}</b><span>${hEsc(ppRange(x))} · ${x.q.length}문항 · ${ppWhen(x.created)}</span>${state(x)}</div>
     <div class="pp-btns">${x.status==='open'?`<button onclick="ppOpen(${jsArg(x.id)},'show')">제시</button>`:''}${x.status==='pending'?`<button onclick="ppRetry(${jsArg(x.id)})">다시 저장</button>`:''}<button onclick="ppOpen(${jsArg(x.id)},'grade')">${x.status==='open'?'채점':'채점 수정'}</button>${x.status==='open'?`<button class="pp-del" onclick="ppDelete(${jsArg(x.id)})">삭제</button>`:''}</div></div>`;
   const card=(t,l,extra)=>l.length?`<div class="card"><div class="fb"><div class="pp-h">${t} ${l.length}건</div>${extra||''}</div>${l.map(row).join('')}</div>`:'';
   const left=all.filter(ppUnsaved).length;
+  const note=P.full?'이 브라우저의 저장 공간이 모자라 다른 기기의 시험지를 모두 가져오지 못했습니다.':P.cloudErr?'다른 기기의 시험지를 불러오지 못했습니다 — '+P.cloudErr:!P.online?'인터넷이 끊겨 있습니다. 이 기기에 있는 시험지만 보입니다.':!P.cloud?'다른 기기의 시험지를 확인하는 중…':'';
   a.innerHTML=ppHead('📝 종이시험','ppLeave()')+`<div style="display:flex;gap:8px" class="mb12"><button class="btn bn" onclick="ppNew('setup')">새 시험지 만들기</button><button class="btn bo" onclick="ppNew('track')">학생별 추적</button></div>`
-    +card('저장 대기',wait,`<button class="btn bo" style="width:auto;padding:6px 12px;font-size:12px" onclick="ppRetryAll()">모두 다시 저장</button>`)+card('채점 전 시험지',open)+card('최근 저장',done.slice(0,20))
-    +`<div class="card"><div class="pp-h">백업</div><div class="pp-note">아직 저장되지 않은 시험지는 이 브라우저에만 있습니다. 백업 파일에는 학생 이름과 정답이 들어 있으니 다른 사람이 볼 수 없는 곳에 두세요.</div>
+    +(note?`<div class="pp-msg" role="status">${hEsc(note)}</div>`:'')+card('저장 대기',wait,`<button class="btn bo" style="width:auto;padding:6px 12px;font-size:12px" onclick="ppRetryAll()">모두 다시 저장</button>`)+card('채점 전 시험지',open)+card('최근 저장',done.slice(0,20))
+    +`<div class="card"><div class="pp-h">백업</div><div class="pp-note">시험지는 서버에 보관되어 다른 기기에서 교사 로그인을 해도 그대로 보입니다. 「이 기기에만 있음」이 사라지지 않으면 백업을 받아 두세요. 백업 파일에는 학생 이름과 정답이 들어 있으니 다른 사람이 볼 수 없는 곳에 두세요.</div>
       <div style="display:flex;gap:8px"><button class="btn bo" ${left?'':'disabled'} onclick="ppBackup()">백업 받기 (${left}건)</button><button class="btn bo" onclick="document.getElementById('ppFile').click()">불러오기</button></div>
       <input type="file" id="ppFile" accept=".json,application/json" style="display:none" onchange="ppRestore(this.files[0])"></div>`;
 }
 function ppOpen(id,view){ P.id=id; ppGo(ppGet(id)?view:'home'); }
-function ppDelete(id){ const x=ppGet(id); if(x&&x.status==='open'&&confirm(x.s+' 학생의 채점 전 시험지를 지울까요?\n번호표가 사라져 채점할 수 없게 됩니다.')){ localStorage.removeItem(PP_KEY+id); ppGo('home','시험지를 지웠습니다.'); } }
+async function ppDelete(id){
+  const x=ppGet(id); if(!x||x.status!=='open'||!confirm(x.s+' 학생의 채점 전 시험지를 지울까요?\n번호표가 사라져 채점할 수 없게 되고, 다른 기기에서도 사라집니다.')) return;
+  const end=m=>{ if(S.sc==='paper'&&P.view==='home') ppGo('home',m); };
+  if(!P.online){ end('인터넷이 끊겨 있어 지우지 않았습니다. 연결한 뒤 다시 지워 주세요.'); return; }
+  try{
+    const r=await Promise.race([DB.ref(PP_SHEETS+id).transaction(cur=>cur&&cur.status==='saved'?undefined:{del:Date.now()},undefined,false),ppSlow()]);
+    if(!r.committed){ end('다른 기기에서 이미 채점한 시험지라 지우지 않았습니다.'); return; }
+    localStorage.removeItem(PP_KEY+id); end('시험지를 지웠습니다.');
+  }catch(e){ end('지우지 못했습니다 — '+ppWhy(e)); }
+}
 
 // --- 학생 선택·등록 ---
 function ppNew(next){ if(next) P.next=next; P.list=null; P.filter=''; P.reg=null; ppGo('student'); ppLoadStudents(); }
@@ -2035,7 +2098,7 @@ function ppCreate(){
   const x={id:DB.ref('results').push().key,s:P.stu.s,sk:P.stu.sk,bk:P.book,rg:P.pick.rg,dv:P.pick.dv,ph:P.kind,created:Date.now(),
     q:sh(P.pick.q).map((w,i)=>({n:i+1,en:w.en,ko:w.ko,u:w.u,tp:w.tp,...(P.kind==='first'?{}:{from:w.from})})),status:'open',wrong:[],draft:null,rev:0,gradedAt:0,savedAt:0,err:''};
   try{ ppPut(x); if(!ppGet(x.id)) throw new Error('형식 검사 실패'); }catch(e){ P.msg='시험지를 이 브라우저에 보관하지 못해 만들지 않았습니다. 브라우저 저장 공간을 확인해 주세요.'; R(); return; }
-  P.pick=null; ppGo('home','시험지를 만들었습니다. 「제시」를 누르면 학생에게 보일 화면이 열립니다.');
+  ppUp(x.id); P.pick=null; ppGo('home','시험지를 만들었습니다. 「제시」를 누르면 학생에게 보일 화면이 열립니다.');
 }
 
 // --- 제시: 번호 + 한글 뜻(뜻 쓰기 문항은 영어)만. 이 화면에는 정답을 아예 넣지 않는다. 끝내면 정답이 없는 홈으로 간다 ---
@@ -2095,6 +2158,7 @@ function ppConfirm(a){
   const w=x.q.filter(q=>x.draft.includes(q.n));
   a.innerHTML=ppHead('저장 전 확인',"ppGo('grade')")+`<div class="card"><div class="pp-h">${hEsc(x.s)} · ${x.q.length-w.length} / ${x.q.length}</div>
     <div class="pp-note">${w.length?'아래 '+w.length+'개를 틀린 것으로 저장합니다. 답안지와 같은지 확인해 주세요.':'틀린 문항 없이 모두 맞은 것으로 저장합니다.'}</div>
+    ${x.gradedAt?`<div class="pp-note">이미 저장한 채점(${x.q.length-x.wrong.length} / ${x.q.length}, ${ppWhen(x.gradedAt)})이 있습니다. 저장하면 지금 채점으로 바뀝니다.</div>`:''}
     ${w.map(q=>`<div class="pp-word"><b>${q.n}. ${hEsc(q.en)}${ppTag(q)}</b><span>${hEsc(q.ko)}</span></div>`).join('')}
     <button class="btn bn mt12" onclick="ppCommit()">저장</button></div>`;
 }
@@ -2134,7 +2198,7 @@ const ppBusy={};   // 시험ID → 지금 보내는 중인 채점(rev)
 async function ppSave(id){
   const x=ppGet(id); if(!x||x.status==='saved'||!x.rev||ppBusy[id]===x.rev) return;
   const rev=x.rev, live=()=>{ const y=ppGet(id); return y&&y.rev===rev?y:null; };   // 그 사이 다시 채점했으면 이 저장은 물러난다
-  const mark=(status,err)=>{ const y=live(); if(!y) return; y.status=status; y.err=err; if(status==='saved') y.savedAt=Date.now(); try{ ppPut(y); }catch(e){} if(S.sc==='paper'&&P.view==='home') R(); };
+  const mark=(status,err)=>{ const y=live(); if(!y) return; y.status=status; y.err=err; if(status==='saved'){ y.savedAt=Date.now(); y.up=y.gradedAt; } try{ ppPut(y); }catch(e){} if(S.sc==='paper'&&P.view==='home') R(); };
   ppBusy[id]=rev; mark('pending','저장 중…');
   const slow=setTimeout(()=>mark('pending',ppWhy()),10000);
   try{
@@ -2142,7 +2206,7 @@ async function ppSave(id){
     // 다른 노트북·오래된 백업이 나중 채점을 덮지 않게 한다(내용이 같으면 확인만 잃은 재시도)
     if(old&&old.at>x.gradedAt&&JSON.stringify((old.q||[]).filter(q=>!q.ok).map(q=>q.n))!==JSON.stringify(x.wrong)){ mark('pending','서버에 더 나중에 한 채점이 있어 덮어쓰지 않았습니다. 바꾸려면 「채점 수정」에서 다시 확인해 주세요.'); return; }
     const upd=await ppMonth(x); if(!live()) return;
-    upd['results/'+x.sk+'/'+id]=ppRecord(x);
+    upd['results/'+x.sk+'/'+id]=ppRecord(x); upd[PP_SHEETS+id]=ppOut({...x,status:'saved',savedAt:Date.now()});   // 기록과 시험지 상태는 함께 저장되거나 함께 실패한다
     await DB.ref().update(upd);
     mark('saved','');
   }catch(e){ mark('pending',ppWhy(e)); }
@@ -2163,8 +2227,8 @@ async function ppRestore(file){
   if(!file) return;
   let l; try{ const o=JSON.parse(await file.text()); if(o.app!=='sf-paper'||o.v!==1||!Array.isArray(o.sheets)||!o.sheets.every(ppValid)) throw 0; l=o.sheets; }catch(e){ ppGo('home','종이시험 백업 파일이 아니거나 내용이 깨져 있어 불러오지 않았습니다.'); return; }
   let n=0;
-  try{ l.forEach(x=>{ const y=ppGet(x.id); if(!y||x.rev>y.rev||(x.rev===y.rev&&x.draft&&!y.draft&&y.status==='open')){ ppPut(x); n++; } }); }catch(e){ ppGo('home',`저장 공간이 모자라 ${l.length}건 중 ${n}건만 불러왔습니다.`); return; }
-  ppGo('home',`${n}건을 불러왔습니다.${l.length>n?` ${l.length-n}건은 이미 있어 그대로 두었습니다.`:''}`);
+  try{ l.forEach(x=>{ const y=ppGet(x.id); if(!y||x.rev>y.rev||(x.rev===y.rev&&x.draft&&!y.draft&&y.status==='open')){ delete x.up; ppPut(x); n++; } }); }catch(e){ ppGo('home',`저장 공간이 모자라 ${l.length}건 중 ${n}건만 불러왔습니다.`); return; }
+  ppGo('home',`${n}건을 불러왔습니다.${l.length>n?` ${l.length-n}건은 이미 있어 그대로 두었습니다.`:''}`); ppMerge();
 }
 
 // ── 포털에서 넘어온 학생/관리자 자동 진입 (이중 로그인 제거) ──
