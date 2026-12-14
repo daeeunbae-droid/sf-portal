@@ -8,7 +8,7 @@
 
 ```state-check
 index: index.html
-voca_entry: SF_Word_Test_46.html
+voca_entry: SF_Word_Test_47.html
 structure_entry: SF-Structure-Trainer.html
 must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, SF_Word_Test_46.html, SF_Word_Test_47.html, .nojekyll, _tools/sfp012/verify.js
 wb_md5.Voca 3000: 781b26120f6edabae9f17e540cc8ad7d
@@ -34,7 +34,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 | 무엇 | 파일 | 근거 |
 |---|---|---|
 | 포털 | `index.html` | — |
-| Voca | `SF_Word_Test_46.html` (롤백본 45) | `TOOL_URL.voca` — 검사기가 대조 (작업대장 SFP-034~042) |
+| Voca | `SF_Word_Test_47.html` (롤백본 46) | `TOOL_URL.voca` — 검사기가 대조 (작업대장 SFP-034~044) |
 | Structure | `SF-Structure-Trainer.html` | `TOOL_URL.structure` — 검사기가 대조 |
 
 `21` = 20 + 「초등 영단어 5-6학년」 소스(1~5강). `verify.js`는 여전히 19↔20 대조(21로 돌리면 책 수 관련 4건만 FAIL — 예상값).
