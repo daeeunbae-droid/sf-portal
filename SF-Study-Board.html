@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SF Study Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+/* SF Study Board — 교사용 수업 도구. 첫 화면은 어두운 네온(A안), 카드 안 작업 화면은 밝은 흑백. */
+:root{
+  --bg:#f6f6f4; --panel:#ffffff; --ink:#1d1e1f; --muted:#5d6063; --line:#d6d7d4; --soft:#ecedea; --hi:#e2e3df;
+  --night:#0b1120; --neon:#e9f6ff; --mark:#fff1a6;
+  --f-ui:"Noto Sans KR",system-ui,sans-serif;
+  --f-en:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-logo:"Audiowide","Noto Sans KR",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.55;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.note{font-size:12px;color:var(--muted);margin:0}
+.empty{color:var(--muted);font-size:13px;margin:0}
+.loading{color:var(--muted);font-size:13px;margin:0}
+.loading::before{content:"";display:inline-block;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--muted);border-radius:50%;margin-right:6px;vertical-align:-1px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.grow{flex:1 1 auto;min-width:0}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 15px;cursor:pointer;line-height:1.3}
+.btn:hover{border-color:var(--muted)}
+.btn.ink{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.big{padding:12px 22px;font-size:16px;font-weight:700}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.4;cursor:default}
+.btn[aria-pressed="true"],.chip[aria-pressed="true"],.mk[aria-pressed="true"],.tool[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
+.mk{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 14px;cursor:pointer;font-size:15px}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--muted);white-space:nowrap}
+.tag.ink{border-color:var(--ink);color:var(--ink)}
+.tag.need{border-color:var(--ink);color:var(--ink);font-weight:700}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+input,select,textarea{color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{resize:vertical}
+input[type=checkbox]{width:17px;height:17px;padding:0;accent-color:var(--ink)}
+.masked{-webkit-text-security:disc}
+.inline{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);cursor:pointer}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h3{font-size:15px;margin:0}
+details.fold>summary{cursor:pointer;font-weight:700;font-size:14px}
+details.fold[open]>summary{margin-bottom:10px}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.list>li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.list>li:last-child{border-bottom:0}
+.list>li.sel{background:var(--soft);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:8px}
+.list .t1{font-weight:500;overflow-wrap:anywhere}
+.list .en{font-family:var(--f-en);font-size:15px;overflow-wrap:anywhere}
+.list .meta{font-size:12px;color:var(--muted)}
+.list .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:640px){.list>li{grid-template-columns:auto minmax(0,1fr)}.list .btns{grid-column:1 / -1;justify-content:flex-start}}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500}
+.num{text-align:right}
+.warn{font-size:13px;font-weight:700;border-left:3px solid var(--ink);padding-left:10px;margin:0}
+
+/* ---------- 고정 상태 표시 (늘 보임) ---------- */
+#pill{position:fixed;right:10px;bottom:10px;z-index:60;display:flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+#pill .dot{width:8px;height:8px;border-radius:50%;background:#7c8a83}
+#pill.wait{border-color:var(--ink);font-weight:700}
+#pill.wait .dot{background:var(--ink);animation:blink 1s ease-in-out infinite}
+#pill.off .dot{background:#fff;border:2px solid var(--ink)}
+#pill .btn{padding:2px 9px;font-size:12px}
+@keyframes blink{50%{opacity:.25}}
+#fakeBadge{position:fixed;left:10px;bottom:10px;z-index:60;font-size:11px;background:#fff;border:1px dashed var(--ink);border-radius:6px;padding:3px 8px}
+#banner{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:70;max-width:min(680px,calc(100vw - 24px));display:flex;flex-direction:column;gap:6px}
+#banner .b{background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#banner .b span{flex:1}
+#banner .b button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:7px;padding:2px 9px;cursor:pointer;font-size:12px}
+#modal{position:fixed;inset:0;z-index:80;background:rgba(10,14,24,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#modal .box{background:#fff;border-radius:14px;max-width:520px;width:100%;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#modal h3{margin:0;font-size:17px}
+#modal p{margin:0}
+
+/* ---------- 첫 화면 (A안: 어두운 바탕 · 파란 네온) ---------- */
+.home{min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#101a2e 0%,#070b14 60%,#05070d 100%);color:#dbe6f5;display:flex;flex-direction:column;align-items:center;padding:56px 16px 70px;gap:30px}
+.neon{font-family:var(--f-logo);font-weight:400;color:var(--neon);letter-spacing:.04em;margin:0;text-align:center;line-height:1.15;font-size:clamp(40px,7.4vw,92px);
+  text-shadow:0 0 2px #fff,0 0 6px #7fd4ff,0 0 14px #2fa8ff,0 0 28px #1b7dff,0 0 52px #1b6dff,0 0 90px #1450d8,.04em .06em 0 rgba(0,20,60,.9)}
+.home .sub{font-size:14px;color:#8fa3c0;margin:-14px 0 0;text-align:center}
+.home .hstu{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.home .hstu select{background:#0e1626;color:#e4edf8;border:1px solid #2a4a7a;min-width:200px;width:auto}
+.home .btn{background:rgba(20,40,80,.35);color:#dbe6f5;border-color:#2a4a7a}
+.home .btn:hover{border-color:#6fb6ff}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;width:min(980px,100%)}
+@media (max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}}
+.hcard{border:1px solid #2a4a7a;background:rgba(20,40,80,.35);border-radius:16px;padding:26px 22px;cursor:pointer;color:#e4edf8;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:170px;transition:border-color .15s,box-shadow .15s}
+.hcard:hover,.hcard:focus-visible{border-color:#6fb6ff;box-shadow:0 0 0 1px #6fb6ff,0 0 24px rgba(47,168,255,.25);outline:none}
+.hcard .t{font-family:var(--f-logo);font-size:28px;letter-spacing:.03em;color:#f1f8ff;text-shadow:0 0 8px rgba(47,168,255,.6)}
+.hcard .d{font-size:14px;color:#a9bad2;line-height:1.6}
+.hcard:disabled{opacity:.45;cursor:default;box-shadow:none}
+.home .foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.home .hint{font-size:13px;color:#8fa3c0;text-align:center;margin:0}
+
+/* ---------- 로그인 ---------- */
+.login{min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#101a2e 0%,#070b14 60%,#05070d 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:40px 16px}
+.login .neon{font-size:clamp(34px,6vw,64px)}
+.login form{background:#fff;border-radius:14px;padding:22px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
+.login .msg{font-size:13px;font-weight:700;min-height:1em;margin:0}
+
+/* ---------- 작업 화면 상단 ---------- */
+.top{position:sticky;top:0;z-index:40;background:var(--night);color:#dbe6f5;display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+.top .logo{font-family:var(--f-logo);font-size:18px;color:var(--neon);background:none;border:0;cursor:pointer;padding:2px 0;text-shadow:0 0 6px #2fa8ff,0 0 14px #1b7dff}
+.top .where{font-family:var(--f-logo);font-size:15px;color:#9fc6ff;letter-spacing:.03em}
+.top select{background:#121b2e;color:#e4edf8;border:1px solid #2a4a7a;width:auto;min-width:130px;padding:5px 8px}
+.top .btn{background:transparent;color:#dbe6f5;border-color:#2a4a7a;padding:5px 11px;font-size:13px}
+.top .btn[aria-pressed="true"]{background:#dbe6f5;color:var(--night);border-color:#dbe6f5}
+.top .sp{flex:1}
+.page{max-width:1440px;margin:0 auto;padding:16px 16px 70px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 16px;cursor:pointer;font-size:14px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.split{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 문장 표시 (Reading) ---------- */
+.sent{position:relative;font-family:var(--f-en);font-size:clamp(22px,2.6vw,30px);line-height:3.1;padding:6px 4px 14px;user-select:none;-webkit-user-select:none;overflow-wrap:anywhere}
+.sent.big{font-size:clamp(28px,4vw,46px)}
+.sent .tk{position:relative;padding:2px 1px;border-radius:3px;cursor:default;white-space:nowrap}
+.sent.edit .tk{cursor:pointer}
+.sent.edit .tk:hover{outline:1px dashed var(--muted)}
+.sent .gap{white-space:pre}
+.sent .h{background:var(--mark)}
+.sent .u{border-bottom:2px solid var(--ink)}
+.sent .w{text-decoration:underline wavy var(--ink);text-decoration-thickness:1.5px;text-underline-offset:7px}
+.sent .v{font-weight:700}
+.sent .pre{outline:2px solid var(--ink);outline-offset:1px;background:var(--hi)}
+.sent .src{outline:2px dashed var(--ink);outline-offset:1px}
+.sent .br{color:var(--muted);font-weight:400;margin:0 .06em}
+.sent svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.sent .lab{position:absolute;transform:translate(-50%,0);font-family:var(--f-ui);font-size:13px;line-height:1;font-weight:700;padding:2px 6px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;white-space:nowrap;pointer-events:none}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tool{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px}
+.toolbar .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.hintline{font-size:12px;color:var(--muted);min-height:1.2em;margin:0}
+.dirty{font-size:12px;font-weight:700}
+
+/* ---------- 학생 화면 ---------- */
+.stu{max-width:1080px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;gap:22px;padding:16px 16px 70px}
+.stu .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.stu .mode{font-size:14px;color:var(--muted);letter-spacing:.04em}
+.stu .ko{font-size:clamp(28px,4.4vw,46px);font-weight:700;line-height:1.35;text-wrap:balance;margin:0}
+.stu .q{font-size:clamp(24px,3.6vw,38px);font-weight:700;line-height:1.45;margin:0}
+.stu .q .en{font-family:var(--f-en)}
+.blank{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--ink);margin:0 .15em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{font-family:var(--f-en);font-size:clamp(20px,2.8vw,28px);text-align:left;border:1.5px solid var(--ink);background:var(--panel);border-radius:12px;padding:12px 16px;cursor:pointer}
+.opt .n{font-family:var(--f-ui);font-weight:700;margin-right:10px;color:var(--muted)}
+.opt.right{background:var(--ink);color:#fff}.opt.right .n{color:#fff}
+.opt.wrong{text-decoration:line-through;opacity:.7}
+.helpbar{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
+.helpbar .lbl{font-size:12px;color:var(--muted)}
+.helpbox{background:var(--soft);border-radius:12px;padding:12px 16px;font-size:18px;display:flex;flex-direction:column;gap:6px}
+.helpbox .en{font-family:var(--f-en);font-size:24px}
+.reveal{display:flex;flex-direction:column;gap:8px;font-size:19px}
+.reveal .lb{font-size:12px;color:var(--muted)}
+.reveal .ko2{font-size:22px;font-weight:500}
+.reveal .nt{white-space:pre-wrap;border-left:3px solid var(--ink);padding-left:12px}
+.judge{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ansrow{min-height:86px;border:2px dashed var(--line);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ansrow.ok{border-style:solid;border-color:var(--ink)}
+.tray{display:flex;flex-wrap:wrap;gap:12px;min-height:70px;align-items:flex-start}
+.chunk{font-family:var(--f-en);font-size:clamp(22px,3.2vw,30px);border:1.5px solid var(--ink);background:var(--panel);border-radius:10px;padding:8px 18px;cursor:pointer;line-height:1.2}
+.ansrow .chunk{background:var(--hi)}
+.punct{font-family:var(--f-en);font-size:30px}
+.ph{color:var(--muted);font-size:16px}
+.msg{font-size:20px;font-weight:700;min-height:30px;margin:0}
+.plist{margin:0;padding-left:1.6em;display:flex;flex-direction:column;gap:22px}
+.plist li{font-size:22px}
+.pko{font-size:clamp(24px,3.6vw,36px);font-weight:700;line-height:1.35}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.bank span{font-family:var(--f-en);font-size:22px;border:1px solid var(--line);border-radius:8px;padding:2px 10px;background:var(--panel)}
+.types{display:flex;flex-wrap:wrap;gap:6px}
+.types .chip{font-size:12px}
+.gcard .en{font-family:var(--f-en);font-size:20px}
+.lbl{font-size:12px;color:var(--muted)}
+.stg{font-size:12px;border:1px solid var(--ink);border-radius:999px;padding:0 8px;margin-left:6px;color:var(--ink);white-space:nowrap}
+.cmp .s{font-family:var(--f-en);font-size:clamp(22px,3vw,30px);border-left:3px solid var(--ink);padding-left:14px}
+
+/* ---------- 단어 테스트 ---------- */
+.wt{min-height:100vh;padding:16px 28px 70px;background:var(--bg)}
+.wbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.wgrid{list-style:none;margin:22px 0 10px;padding:0;column-gap:40px}
+.wgrid li{break-inside:avoid;display:flex;gap:.45em;align-items:baseline;padding:.32em 0;font-weight:700;line-height:1.25}
+.wgrid .wn{color:var(--muted);min-width:1.5em;text-align:right;font-family:var(--f-en);flex:none}
+.wgrid .wq{font-family:var(--f-en);white-space:nowrap}
+.wgrid .wa{display:block;font-size:.62em;font-weight:400;color:var(--muted);margin-top:4px}
+.wgrid li.click{cursor:pointer;border-radius:8px}
+.wgrid li.bad .wq{text-decoration:line-through}
+.wgrid li.bad .wa{color:var(--ink);font-weight:700}
+@media (max-width:640px){.wgrid{column-count:1!important}}
+
+/* ---------- 필기 보드 (Grammar) ---------- */
+.boardwrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:820px){.boardwrap{grid-template-columns:minmax(0,1fr)}}
+.blist{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto}
+.blist button{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:13px}
+.blist button[aria-current="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bstage{display:flex;flex-direction:column;gap:8px;min-width:0}
+.canvasbox{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:none}
+.canvasbox canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.canvasbox .tin{position:absolute;font-family:var(--f-ui);border:1.5px dashed var(--ink);background:rgba(255,255,255,.9);padding:2px 6px;min-width:120px;width:auto}
+.canvasbox .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.85);font-size:15px;text-align:center;padding:20px}
+.swatch{width:22px;height:22px;border-radius:50%;border:2px solid #fff;outline:1px solid var(--line);cursor:pointer;padding:0}
+.swatch[aria-pressed="true"]{outline:2px solid var(--ink)}
+.meter{font-size:12px;color:var(--muted)}
+.stage{display:flex;flex-direction:column;gap:8px;min-width:0}
+.stage.full{position:fixed;inset:0;z-index:50;background:var(--bg);padding:12px 16px 56px;overflow:auto}
+.stage.full .sent{font-size:clamp(30px,4.2vw,54px)}
+.stage .showbox{display:flex;flex-direction:column;gap:8px;font-size:clamp(18px,2vw,24px)}
+.stage .showbox .nt{white-space:pre-wrap;border-left:3px solid var(--ink);padding-left:12px}
+.stage .showbox .lb{font-size:12px;color:var(--muted)}
+
+/* ---------- 카드 화면: 보드 + 메모판 ---------- */
+.work{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.work.nomemo{grid-template-columns:minmax(0,1fr)}
+@media (max-width:900px){.work{grid-template-columns:minmax(0,1fr)}}
+.memo textarea{font-size:16px}
+.memo .mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.memo .mlist li{border:1px solid var(--line);border-radius:8px;padding:7px 9px;display:flex;gap:8px;align-items:flex-start}
+.memo .mlist li .tx{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.memo .mlist li .tx .sub{display:block;font-size:12px;color:var(--muted)}
+.memo .mlist li .no{font-size:12px;font-weight:700;min-width:2.2em}
+.memo .mlist li.done{opacity:.6}
+.selrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.selrow select{width:auto;min-width:220px;max-width:100%}
+.selrow input.title{width:auto;min-width:160px;flex:1 1 160px}
+pre.out{white-space:pre-wrap;font-family:var(--f-ui);font-size:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:0;max-height:60vh;overflow:auto}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="pill" role="status" aria-live="polite"><span class="dot"></span><span id="pillText">불러오는 중</span><button class="btn" id="pillSend" hidden>다시 보내기</button></div>
+<div id="banner"></div>
+<div id="modal" hidden></div>
+<!-- STORE:BEGIN -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script>
+const store = (() => {
+const AUTH_EMULATOR = '';
+const FC = {
+  apiKey:"AIzaSyA8vsxLDWXbLMEqmGSMyMnsWwttH_z_mrA",
+  authDomain:"sf-english-voca.firebaseapp.com",
+  databaseURL:"https://sf-english-voca-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"sf-english-voca",
+  storageBucket:"sf-english-voca.firebasestorage.app",
+  messagingSenderId:"152710937707",
+  appId:"1:152710937707:web:f72cf0212cd6bd6a58c52e"
+};
+// SF Study Board 저장소 v0.1 — Firebase [SFP-045]
+// 저장 순서: 이 기기(IndexedDB 대기함)에 먼저 적는다 → 서버로 보낸다 → 서버가 확인하면 대기함에서 지운다.
+// 그래서 창이 갑자기 닫히거나 인터넷이 끊겨도, 다음에 열 때 이어서 보낸다.
+function createStudyStore(config, emulator) {
+  const ROOT = 'study_board/', DRAFT = 'sfstudy/draft/', MAX_STROKE = 200000;
+  const STROKE_WAIT = 1000, STROKE_MAX = 10000;   // 필기는 손을 1초 멈추면(길어도 10초마다) 묶어서 보낸다
+  const KINDS = {
+    student: 'students', reading: 'reading', memo: 'grammar/memos', board: 'grammar/boards', stroke: 'grammar/strokes',
+    gitem: 'grammar/items', witem: 'writing/items', attempt: 'attempts', wordtest: 'wordtests'
+  };
+  const fail = (code, msg) => Object.assign(new Error(msg), { code });
+  const badKey = k => typeof k !== 'string' || !k || /[.#$\[\]\/\u0000-\u001f\u007f]/.test(k);
+  const denied = e => /permission/i.test(String(e && (e.code || e.message)));
+  const copy = v => JSON.parse(JSON.stringify(v));
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const within = (job, ms) => Promise.race([job, sleep(ms).then(() => { throw fail('network', '서버 응답이 없음'); })]);
+
+  function clean(v) {   // 저장하면 실제로 남는 모양으로 바꾼다
+    if (v === null) return undefined;
+    const t = typeof v;
+    if (t === 'string' || t === 'boolean') return v;
+    if (t === 'number') { if (!Number.isFinite(v)) throw fail('bad', '숫자가 아닌 값'); return v; }
+    if (Array.isArray(v)) {
+      const a = Array.from(v, clean);
+      if (a.some(x => x === undefined)) throw fail('bad', '배열 안에 빈 값이 있음');
+      return a.length ? a : undefined;
+    }
+    if (t === 'object' && Object.prototype.toString.call(v) === '[object Object]') {
+      const o = {};
+      for (const k of Object.keys(v)) {
+        if (badKey(k) || /^\d+$/.test(k)) throw fail('bad', '칸 이름에 쓸 수 없는 글자: ' + k);
+        const x = clean(v[k]); if (x !== undefined) o[k] = x;
+      }
+      return Object.keys(o).length ? o : undefined;
+    }
+    throw fail('bad', '저장할 수 없는 값: ' + t);
+  }
+  function listOf(kind, sid) {   // 목록의 자리. 기록의 자리 = 목록의 자리 + id
+    if (!Object.prototype.hasOwnProperty.call(KINDS, kind)) throw fail('bad', '모르는 종류: ' + kind);
+    if (kind === 'student') return KINDS.student + '/';
+    if (badKey(sid)) throw fail('bad', '학생 ID');
+    return KINDS[kind] + '/' + sid + '/';
+  }
+  function pathOf(kind, sid, id) { const l = listOf(kind, sid); if (badKey(id)) throw fail('bad', 'ID'); return l + id; }
+  const split = p => { const i = p.lastIndexOf('/') + 1; return [p.slice(0, i), p.slice(i)]; };
+
+  // ── 대기함(IndexedDB) ──
+  let opened = null;
+  const openBox = () => opened || (opened = new Promise((ok, no) => {
+    const r = indexedDB.open('sf-study-board', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('queue');
+    r.onsuccess = () => { r.result.onclose = () => { opened = null; }; ok(r.result); };
+    r.onerror = () => { opened = null; no(r.error); };
+  }));
+  const box = (mode, fn) => openBox().then(db => new Promise((ok, no) => {
+    const t = db.transaction('queue', mode); let out;
+    fn(t.objectStore('queue'), v => { out = v; });
+    t.oncomplete = () => ok(out); t.onabort = t.onerror = () => no(t.error);
+  }));
+
+  // ── 상태 ──
+  let DB = null, AUTH = null, user = 'none', online = true, offset = 0, trouble = '', lost = 0;
+  const queue = {};          // 아직 서버가 확인하지 않은 기록: 자리 → 기록
+  const hold = {};           // 잠깐 묶어 두는 필기: 자리 → {first, at}
+  let lists = {}, seen = {};  // 서버 내용: 보고 있는 목록 / 하나씩 읽은 기록
+  const states = new Set(), views = new Set();
+  const now = () => Date.now() + offset;
+  const call = (fn, v) => { try { fn(v); } catch (e) { console.error(e); } };
+  const state = () => ({ user, online, pending: Object.keys(queue).length, trouble, lost });
+  const tell = () => states.forEach(f => call(f, state()));
+  const signed = () => { if (user !== 'teacher') throw fail('signin', '로그인이 필요함'); };
+  const there = p => { const [l, id] = split(p), x = lists[l]; return x && x.rows ? x.rows[id] : seen[p]; };
+  const cur = p => queue[p] || there(p);
+  function rows(l) {
+    const ids = new Set([...Object.keys((lists[l] && lists[l].rows) || {}), ...Object.keys(queue).filter(p => split(p)[0] === l).map(p => split(p)[1])]);
+    return [...ids].map(id => cur(l + id)).filter(r => r && !r.del).map(copy)
+      .sort((a, b) => (a.created || 0) - (b.created || 0) || (a.id < b.id ? -1 : 1));
+  }
+  function draw(l) {
+    if (user !== 'teacher' || !lists[l] || !lists[l].rows) return;
+    [...views].filter(v => v.list === l).forEach(v => call(v.fn, rows(l)));
+  }
+  function note(p, v) {   // 서버가 확인해 준 내용을 바로 반영한다(실시간 소식보다 먼저 와도 옛 내용이 번쩍이지 않게)
+    const [l, id] = split(p), x = lists[l]; if (!v) return;
+    const newer = o => !o || v.del || !(o.updated > v.updated);
+    if (newer(seen[p])) seen[p] = v;
+    if (x && x.rows && newer(x.rows[id])) x.rows[id] = v;
+  }
+
+  // 지금 쓰는 필기 한 장은 계속 듣고 있는다. 보낼 때마다 서버의 옛 내용을 다시 내려받지 않게 하려는 것이다.
+  const isStroke = p => p.startsWith(KINDS.stroke + '/');
+  let pin = null;
+  function unpin() { if (pin) { pin.ref.off('value', pin.cb); pin.ok(); pin = null; } }
+  function follow(p) {
+    if (pin && pin.p === p) return pin.ready;
+    unpin();
+    const x = pin = { p, ref: DB.ref(ROOT + p) };
+    x.ready = new Promise(ok => {
+      x.ok = ok;
+      x.cb = x.ref.on('value', s => { note(p, s.val()); ok(); }, () => { if (pin === x) pin = null; ok(); });
+    });
+    return x.ready;
+  }
+
+  // ── 보내기 ──
+  async function send(p) {
+    const mine = queue[p]; if (!mine) return '';
+    const rec = await box('readonly', (s, out) => { const g = s.get(p); g.onsuccess = () => out(g.result || null); }).catch(() => mine);
+    if (!rec) { if (queue[p] === mine) delete queue[p]; return ''; }   // 같은 기기의 다른 탭이 이미 보냈다
+    let verdict, r;
+    try {
+      if (isStroke(p)) await within(follow(p), 10000);
+      r = await DB.ref(ROOT + p).transaction(old => {
+        verdict = '';
+        if (old && old.del) { verdict = rec.del ? '' : 'lost'; return undefined; }               // 지운 기록은 되살아나지 않는다
+        if (old && !rec.del && old.updated > rec.updated) { verdict = 'lost'; return undefined; } // 나중에 고친 쪽이 남는다
+        return old && old.created && !rec.del ? { ...rec, created: old.created } : rec;
+      }, undefined, false);
+    } catch (e) { return denied(e) ? 'denied' : 'later'; }
+    if (verdict) lost++;
+    note(p, r.snapshot.val());
+    if (queue[p] === mine) delete queue[p];
+    await box('readwrite', s => { const g = s.get(p); g.onsuccess = () => { if (g.result && g.result.updated === rec.updated) s.delete(p); }; }).catch(() => {});
+    tell(); draw(split(p)[0]);
+    return '';
+  }
+  let running = null;
+  async function run() {
+    let stop = ''; await null;   // 부른 쪽이 running을 적은 뒤에 시작한다
+    while (!stop && online && user === 'teacher') {
+      const due = Object.keys(queue).filter(p => !hold[p] || hold[p].at <= Date.now()).slice(0, 8);
+      if (!due.length) break;
+      due.forEach(p => { delete hold[p]; });
+      const back = await Promise.all(due.map(send));
+      stop = back.includes('denied') ? 'denied' : back.includes('later') ? 'later' : '';
+      if (!stop && trouble === 'denied') { trouble = ''; tell(); }
+    }
+    running = null;
+    if (stop === 'denied' && user === 'teacher') { trouble = 'denied'; tell(); }
+    if (stop === 'later') setTimeout(() => flush(false), 5000);
+  }
+  function flush(all = true) {
+    if (all) Object.keys(hold).forEach(p => { delete hold[p]; });
+    return running || (running = run());
+  }
+  async function keep(p, rec, slow) {
+    const old = cur(p), before = queue[p];
+    rec.updated = Math.max(now(), ((old && old.updated) || 0) + 1);
+    queue[p] = rec;
+    try { await box('readwrite', s => s.put(rec, p)); }
+    catch (e) {
+      if (queue[p] === rec) { if (before) queue[p] = before; else delete queue[p]; }
+      trouble = 'full'; tell(); throw fail('full', '이 기기에 저장하지 못함');
+    }
+    if (trouble === 'full') trouble = '';
+    if (slow) {
+      const first = hold[p] ? hold[p].first : Date.now();
+      hold[p] = { first, at: Math.min(Date.now() + STROKE_WAIT, first + STROKE_MAX) };
+      setTimeout(() => flush(false), Math.max(0, hold[p].at - Date.now()) + 5);
+    } else { delete hold[p]; flush(false); }
+    tell(); draw(split(p)[0]);
+    return rec;
+  }
+
+  // ── 로그인 ──
+  async function probe() {   // 이 계정이 Study Board를 읽을 수 있는지는 서버 규칙이 정한다
+    for (let i = 0; i < 2; i++) {
+      try { await within(DB.ref(ROOT + 'students/_').once('value'), 8000); return 'ok'; }
+      catch (e) { if (!denied(e)) return 'network'; await sleep(600); }
+    }
+    return 'denied';
+  }
+  async function enter() {
+    if (await probe() === 'denied') return false;
+    user = 'teacher'; trouble = ''; tell(); flush(); return true;
+  }
+  function leave(why) {
+    Object.values(lists).forEach(x => x.ref.off('value', x.cb));
+    unpin(); lists = {}; seen = {}; views.clear(); user = 'none'; trouble = why || ''; tell();
+  }
+  let started = null;
+  const start = () => started || (started = (async () => {
+    await box('readonly', s => { s.openCursor().onsuccess = e => { const c = e.target.result; if (c) { if (!queue[c.key]) queue[c.key] = c.value; c.continue(); } }; }).catch(() => {});
+    try {
+      firebase.initializeApp(config); DB = firebase.database(); AUTH = firebase.auth();
+      if (emulator) AUTH.useEmulator(emulator, { disableWarnings: true });
+    } catch (e) { console.warn('Firebase를 불러오지 못함', e); AUTH = null; online = false; tell(); return state(); }
+    let ever = false;
+    DB.ref('.info/connected').on('value', s => {
+      if (s.val() === true) { ever = online = true; tell(); flush(); } else if (ever) { online = false; tell(); }
+    });
+    setTimeout(() => { if (!ever) { online = false; tell(); } }, 6000);
+    DB.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+    const u = await new Promise(ok => { const off = AUTH.onAuthStateChanged(x => { setTimeout(() => off()); ok(x); }); });
+    if (u && !(await enter())) trouble = 'denied';
+    AUTH.onAuthStateChanged(x => { if (!x && user === 'teacher') leave(); });
+    addEventListener('pagehide', () => { flush(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+    tell(); return state();
+  })());
+
+  return {
+    start, state, flush: () => flush(),
+    onState: f => { states.add(f); f(state()); return () => states.delete(f); },
+    signIn: async (email, password) => {
+      await start();
+      if (!AUTH) return { ok: false, reason: 'network' };
+      try {
+        await AUTH.setPersistence(firebase.auth.Auth.Persistence.SESSION);   // 같은 탭에서만 유지, 탭을 닫으면 풀린다
+        await AUTH.signInWithEmailAndPassword(String(email || '').trim(), String(password || ''));
+      } catch (e) {
+        const c = String(e && e.code);
+        return { ok: false, reason: c === 'auth/network-request-failed' ? 'network' : c === 'auth/too-many-requests' ? 'many' : 'wrong' };
+      }
+      if (await enter()) return { ok: true };
+      await AUTH.signOut(); return { ok: false, reason: 'denied' };
+    },
+    signOut: async () => {
+      if (user === 'teacher') await Promise.race([flush(), sleep(3000)]);   // 밀린 기록을 먼저 보낸다
+      leave(); if (AUTH) await AUTH.signOut();
+    },
+    newId: () => 'r' + DB.ref().push().key,
+    watch: (kind, sid, fn) => {
+      signed(); const l = listOf(kind, sid), v = { list: l, fn }; views.add(v);
+      let x = lists[l];
+      if (x) { if (x.rows) setTimeout(() => { if (views.has(v)) call(fn, rows(l)); }); }
+      else {
+        x = lists[l] = { rows: null, ref: DB.ref(ROOT + l.slice(0, -1)) };
+        x.cb = x.ref.on('value', s => {
+          if (lists[l] !== x) return;
+          const all = {}; s.forEach(c => { const r = c.val(); if (r && typeof r === 'object') all[c.key] = r; });
+          x.rows = all; draw(l);
+        }, () => { if (lists[l] === x) leave('denied'); });
+      }
+      return () => {
+        views.delete(v);
+        if (lists[l] === x && ![...views].some(o => o.list === l)) { x.ref.off('value', x.cb); delete lists[l]; }
+      };
+    },
+    load: async (kind, sid, id) => {
+      signed(); const p = pathOf(kind, sid, id), x = lists[split(p)[0]];
+      if (!queue[p] && !(x && x.rows)) {
+        if (!online) { if (!seen[p]) throw fail('network', '인터넷이 끊겨 읽지 못함'); }
+        else {
+          try { if (isStroke(p)) await within(follow(p), 10000); else note(p, (await within(DB.ref(ROOT + p).once('value'), 10000)).val()); }
+          catch (e) { throw denied(e) ? fail('signin', '읽을 권한이 없음') : fail('network', '읽지 못함'); }
+        }
+      }
+      signed(); const r = cur(p); return r && !r.del ? copy(r) : null;
+    },
+    save: async (kind, sid, record) => {
+      signed(); const p = pathOf(kind, sid, record && record.id), r = clean(record), old = cur(p);
+      if (old && old.del) throw fail('gone', '지운 기록');
+      if (kind === 'stroke' && (typeof r.data !== 'string' || r.data.length > MAX_STROKE)) throw fail('big', '필기 한 장이 너무 큼');
+      r.created = (old && old.created) || r.created || now();
+      return copy(await keep(p, r, kind === 'stroke'));
+    },
+    remove: async (kind, sid, id) => { signed(); await keep(pathOf(kind, sid, id), { id, del: now() }); },
+    draft: {
+      get: k => { try { return localStorage.getItem(DRAFT + k) || ''; } catch (e) { return ''; } },
+      set: (k, t) => { try { localStorage.setItem(DRAFT + k, String(t)); } catch (e) { trouble = 'full'; tell(); } },
+      clear: k => { try { localStorage.removeItem(DRAFT + k); } catch (e) {} }
+    }
+  };
+}
+
+return createStudyStore(FC, AUTH_EMULATOR);
+})();
+</script>
+<!-- STORE:END -->
+<script>
+'use strict';
+/* SF Study Board — 화면·기능 v0.1 (2026-12-15, SF-교재 Claude)
+   구성: Reading(문장 보드) · Grammar(필기 보드) · Writing(필기 보드) + 카드마다 메모판 → Today's memo(날짜별 합본) 내려받기
+   저장과 로그인은 전역 store 하나로만 한다(SFP-045 기술인계 v1.1 §4). 이 파일에는 Firebase 코드·계정·학생 자료를 넣지 않는다.
+   사용 종류: student · reading · memo(card 칸 추가) · board(card 칸 추가) · stroke
+   글자는 모두 textContent로 넣는다(innerHTML에 저장된 글자를 넣지 않음). */
+const APP_VER = 'v0.1';
+const Q = new URLSearchParams(location.search);
+const EMB = Q.get('embedded') === '1';          // 배치에만 쓴다. 주소 값으로 자료를 보여 주지 않는다.
+const BW = 1600, BH = 1000;                      // 필기 보드의 논리 크기 (16:10)
+const MAX_STROKE = 200000;
+
+const CARDS = {
+  grammar: { name: 'Grammar', letter: 'G', kind: 'board',
+    desc: ['필기 보드에 쓰며 문법 설명', '다음 시간에 확인할 문법을 메모'],
+    memoTitle: '메모판 — 다음 시간에 확인할 문법',
+    memoHelp: '확인할 문법 사항이나 예문을 넣으세요. 리뷰에서는 같은 문법의 새 문장 문제로 바뀝니다.',
+    memoPh: '문법 사항 또는 예문' },
+  reading: { name: 'Reading', letter: 'R', kind: 'reading',
+    desc: ['문장 위에 밑줄·화살표·형광펜으로 설명', '다음 시간에 해석시킬 문장을 메모'],
+    memoTitle: '메모판 — 다음 시간에 해석시킬 문장',
+    memoHelp: '해석시킬 영어 문장을 넣으세요. 리뷰에서는 해석 연습으로 나옵니다.',
+    memoPh: '영어 문장' },
+  writing: { name: 'Writing', letter: 'W', kind: 'board',
+    desc: ['필기 보드에 쓰며 영작 설명', '다음 시간에 영작시킬 문장을 메모'],
+    memoTitle: '메모판 — 다음 시간에 영작시킬 문장',
+    memoHelp: '영어 또는 우리말 문장을 넣으세요. 리뷰에서는 청크 배열과 같은 유형의 영작으로 나옵니다.',
+    memoPh: '영어 또는 우리말 문장' }
+};
+const CARD_ORDER = ['grammar', 'reading', 'writing'];
+const ALL_KINDS = ['reading', 'memo', 'board', 'gitem', 'witem', 'attempt', 'wordtest'];   // 학생 삭제 때 하나씩 지울 종류(stroke는 board와 함께)
+
+/* ---------- 작은 도구 ---------- */
+const $ = id => document.getElementById(id);
+const pad2 = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const dayOf = ms => { const d = new Date(ms || Date.now()); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const oneLine = s => String(s || '').replace(/\s+/g, ' ').trim();
+const short = (s, n = 40) => { s = oneLine(s); return s.length > n ? s.slice(0, n) + '…' : s; };
+// 혹시 HTML 문자열이 필요할 때를 위한 변환(작은따옴표 포함). 이 파일은 저장된 글자를 innerHTML에 넣지 않는다.
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function h(tag, a, ...kids) {
+  const e = document.createElement(tag);
+  if (a) for (const k in a) {
+    const v = a[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'selected' || k === 'hidden' || k === 'readOnly') e[k] = v;
+    else e.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; e.append(c instanceof Node ? c : document.createTextNode(String(c))); }
+  return e;
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function sv(tag, a) { const e = document.createElementNS(SVGNS, tag); for (const k in a || {}) e.setAttribute(k, a[k]); return e; }
+function tidy(v) {   // undefined·null·빈 칸을 빼고 저장 (Firebase에서는 빈 값이 사라지고 undefined는 bad 오류)
+  if (Array.isArray(v)) return v.filter(x => x != null).map(tidy);
+  if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) { const x = v[k]; if (x == null || x === '') continue; if (typeof x === 'number' && !Number.isFinite(x)) continue; o[k] = tidy(x); } return o; }
+  return v;
+}
+function dl(id, values) { return h('datalist', { id }, [...new Set(values.filter(Boolean))].slice(0, 40).map(v => h('option', { value: v }))); }
+function toggleFull(el) { try { if (document.fullscreenElement) document.exitFullscreen(); else (el || document.documentElement).requestFullscreen().catch(() => {}); } catch (e) { } }
+async function copyText(txt, fallbackHost) {
+  try { await navigator.clipboard.writeText(txt); return true; }
+  catch (e) {
+    if (fallbackHost) { const t = h('textarea', { rows: 8, readOnly: true, value: txt }); fallbackHost.replaceChildren(t); t.focus(); t.select(); }
+    return false;
+  }
+}
+function download(name, txt) {
+  const url = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/plain;charset=utf-8' }));
+  const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/* ---------- 상태 ---------- */
+let ST = { user: 'none', online: true, pending: 0, trouble: '', lost: 0 };
+let signedIn = false, lastLost = 0;
+let students = [], studentsReady = false, stuUnsub = null, sid = null;
+let screen = 'home', view = null;
+let data = {}, ready = {}, unsubs = [];
+const stuSelects = new Set();
+
+/* ---------- 알림 ---------- */
+const banners = new Map();
+function banner(key, text, actions) {
+  let b = banners.get(key);
+  if (!b) { b = h('div', { class: 'b', role: 'alert' }); banners.set(key, b); $('banner').append(b); }
+  const close = h('button', { onclick: () => unbanner(key) }, '닫기');
+  b.replaceChildren(h('span', null, text), ...(actions || []).map(x => h('button', { onclick: x.fn }, x.label)), close);
+}
+function unbanner(key) { const b = banners.get(key); if (b) { b.remove(); banners.delete(key); } }
+function ask(title, body, buttons) {   // 확인 창. buttons: [{label, value, ink}]
+  return new Promise(res => {
+    const m = $('modal');
+    const done = v => { m.hidden = true; m.replaceChildren(); document.removeEventListener('keydown', onKey); res(v); };
+    const onKey = e => { if (e.key === 'Escape') done(null); };
+    document.addEventListener('keydown', onKey);
+    m.replaceChildren(h('div', { class: 'box', role: 'dialog', 'aria-modal': 'true' },
+      h('h3', null, title), ...(Array.isArray(body) ? body : [body]).map(x => x instanceof Node ? x : h('p', null, x)),
+      h('div', { class: 'row', style: 'justify-content:flex-end' }, buttons.map(b => h('button', { class: 'btn' + (b.ink ? ' ink' : ''), onclick: () => done(b.value) }, b.label)))));
+    m.hidden = false;
+    const f = m.querySelector('.btn.ink') || m.querySelector('.btn'); if (f) f.focus();
+  });
+}
+const SAVE_ERR = {
+  signin: '로그인이 풀려 저장하지 못했습니다. 다시 로그인한 뒤 저장해 주세요.',
+  bad: '저장할 수 없는 값이 있어 저장하지 못했습니다.',
+  big: '필기 한 장이 너무 커서 마지막 변경을 저장하지 못했습니다. 「새 장」을 만들어 이어서 쓰세요.',
+  full: '이 기기에 저장 공간이 없어 저장하지 못했습니다.',
+  gone: '다른 기기에서 지운 기록이라 저장하지 못했습니다.'
+};
+function saveErr(e) { const c = e && e.code; banner('err-' + (c || 'x'), (SAVE_ERR[c] || '저장하지 못했습니다.') + ' 입력한 내용은 화면에 그대로 있습니다.'); }
+async function put(kind, rec) { return store.save(kind, kind === 'student' ? null : sid, tidy(rec)); }
+
+/* ---------- 저장 상태 표시 (늘 보임) ---------- */
+function paintPill() {
+  const p = $('pill'), t = $('pillText'), b = $('pillSend');
+  p.classList.toggle('wait', ST.pending > 0); p.classList.toggle('off', !ST.online);
+  let s;
+  if (ST.trouble === 'full') s = '이 기기에 저장하지 못함';
+  else if (ST.trouble === 'denied') s = '서버가 저장을 거부함 · 대기 ' + ST.pending + '건';
+  else if (ST.user !== 'teacher') s = ST.pending ? '보내지 못한 기록 ' + ST.pending + '건 · 로그인하면 전송' : '로그인 전';
+  else if (!ST.online) s = '인터넷 끊김 · 이 기기에 저장 중' + (ST.pending ? ' · 대기 ' + ST.pending + '건' : '');
+  else s = ST.pending ? '저장 대기 ' + ST.pending + '건' : '저장됨';
+  t.textContent = s;
+  b.hidden = !(ST.pending > 0 && ST.online && ST.user === 'teacher');
+}
+$('pillSend').addEventListener('click', () => store.flush());
+
+function onStoreState(s) {
+  ST = s; paintPill();
+  if (s.trouble === 'full') banner('full', '이 기기에 저장하지 못했습니다(저장 공간 부족). 입력한 내용은 화면에 남아 있습니다.');
+  if (s.trouble === 'denied' && s.user === 'teacher') banner('denied', '서버가 저장을 거부했습니다. 로그아웃 후 다시 로그인해 보세요.', [{ label: '로그아웃', fn: () => logout(true) }]);
+  if (s.lost > lastLost) { banner('lost', '다른 기기에서 더 나중에 고치거나 지운 기록이 있어, 이 기기의 수정 ' + s.lost + '건은 반영되지 않았습니다.'); lastLost = s.lost; }
+  if (s.user === 'teacher' && !signedIn) { signedIn = true; boot(); }
+  else if (s.user !== 'teacher' && signedIn) { signedIn = false; teardown(); showLogin(s.trouble === 'denied' ? '이 계정으로는 Study Board를 쓸 수 없습니다. 교사 계정으로 로그인해 주세요.' : ''); }
+}
+
+/* ---------- 로그인 ---------- */
+function showLogin(msg) {
+  const em = h('input', { type: 'email', autocomplete: 'username', required: true, 'aria-label': '이메일' });
+  const pw = h('input', { type: 'password', autocomplete: 'current-password', required: true, 'aria-label': '비밀번호' });
+  const out = h('p', { class: 'msg', 'aria-live': 'polite' }, msg || '');
+  const go = h('button', { class: 'btn ink big', type: 'submit' }, '로그인');
+  const REASON = { wrong: '이메일 또는 비밀번호가 맞지 않습니다.', network: '인터넷 연결을 확인해 주세요.', many: '시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.', denied: '교사 계정이 아닙니다. 교사 계정으로 로그인해 주세요.' };
+  const form = h('form', { onsubmit: async e => {
+    e.preventDefault(); go.disabled = true; out.textContent = '로그인 중…';
+    let r; try { r = await store.signIn(em.value.trim(), pw.value); } catch (x) { r = { ok: false, reason: 'network' }; }
+    pw.value = ''; go.disabled = false;
+    if (!r || !r.ok) out.textContent = REASON[r && r.reason] || '로그인하지 못했습니다.';
+    else out.textContent = '';
+  } },
+    h('label', { class: 'f' }, '교사 계정 이메일', em), h('label', { class: 'f' }, '비밀번호', pw), go, out,
+    h('p', { class: 'note' }, '포털에서 로그인하고 열면 이 화면은 나오지 않습니다. 공용 기기에서는 쓴 뒤 「저장됨」을 확인하고 로그아웃하세요.'));
+  $('app').replaceChildren(h('main', { class: 'login' }, h('h1', { class: 'neon' }, 'SF Study Board'), form));
+  document.title = 'SF Study Board';
+}
+async function logout(force) {
+  if (!force && ST.pending > 0) {
+    const v = await ask('서버로 보내지 못한 기록이 있습니다', [
+      '이 기기에 아직 보내지 못한 기록이 ' + ST.pending + '건 있습니다. 로그아웃해도 이 기기에는 남고 다음 로그인 때 보내집니다.',
+      '공용 기기라면 「다시 보내기」로 0건을 확인한 뒤 로그아웃하세요.'],
+      [{ label: '취소', value: null }, { label: '다시 보내기', value: 'send' }, { label: '그래도 로그아웃', value: 'out', ink: true }]);
+    if (v === 'send') { await store.flush(); return; }
+    if (v !== 'out') return;
+  }
+  await store.signOut();
+}
+function closeWin() { window.close(); setTimeout(() => banner('close', '이 창은 직접 닫아 주세요.'), 300); }
+
+/* ---------- 시작·정리 ---------- */
+function teardown() {
+  if (view && view.leave) try { view.leave(); } catch (e) { }
+  view = null; unwatchAll();
+  if (stuUnsub) { try { stuUnsub(); } catch (e) { } stuUnsub = null; }
+  students = []; studentsReady = false; sid = null; data = {}; ready = {}; stuSelects.clear();
+  $('modal').hidden = true; $('modal').replaceChildren();
+  $('app').replaceChildren();
+  for (const k of [...banners.keys()]) if (k !== 'full') unbanner(k);
+}
+function boot() {
+  screen = 'home';
+  stuUnsub = store.watch('student', null, rows => { students = rows; studentsReady = true; pickSid(); onStudents(); });
+  render();
+}
+function pickSid() {
+  const want = sid || store.draft.get('pref:sid');
+  const ok = students.some(s => s.id === want);
+  const nsid = ok ? want : (students[0] ? students[0].id : null);
+  if (nsid !== sid) { sid = nsid; if (sid) store.draft.set('pref:sid', sid); if (screen !== 'home' && screen !== 'students') go(screen); }
+}
+function setSid(id) {
+  if (id === sid) return;
+  sid = id; store.draft.set('pref:sid', id);
+  if (screen === 'home' || screen === 'students') onStudents(); else go(screen);
+}
+const stuName = () => { const s = students.find(x => x.id === sid); return s ? s.name : ''; };
+function stuSelect(cls) {
+  const sel = h('select', { class: cls || '', 'aria-label': '학생', onchange: () => setSid(sel.value) });
+  stuSelects.add(sel); fillStuSelect(sel); return sel;
+}
+function fillStuSelect(sel) {
+  if (!sel.isConnected && sel.dataset.mounted) { stuSelects.delete(sel); return; }
+  sel.dataset.mounted = '1';
+  sel.replaceChildren(...(studentsReady ? (students.length ? students.map(s => h('option', { value: s.id, selected: s.id === sid }, s.name)) : [h('option', { value: '' }, '학생 없음')]) : [h('option', { value: '' }, '불러오는 중…')]));
+  sel.disabled = !students.length;
+}
+function onStudents() { for (const s of [...stuSelects]) fillStuSelect(s); if (view && view.onStudents) view.onStudents(); }
+
+/* ---------- 읽는 범위: 지금 화면에 필요한 종류만 watch ---------- */
+function unwatchAll() { for (const u of unsubs) { try { u(); } catch (e) { } } unsubs = []; data = {}; ready = {}; }
+function watchKinds(kinds) {
+  unwatchAll(); if (!sid) return;
+  for (const k of kinds) {
+    data[k] = []; ready[k] = false;
+    unsubs.push(store.watch(k, sid, rows => { data[k] = rows; ready[k] = true; if (view && view.onData) view.onData(k); }));
+  }
+}
+const SCREEN_KINDS = { home: [], students: [], reading: ['reading', 'memo'], grammar: ['board', 'memo'], writing: ['board', 'memo'], today: ['memo'] };
+function go(s) {
+  if (view && view.leave) try { view.leave(); } catch (e) { }
+  view = null; stuSelects.clear(); screen = s;
+  watchKinds(SCREEN_KINDS[s] || []);
+  render(); window.scrollTo(0, 0);
+}
+function render() {
+  if (!signedIn) return;
+  const f = { home: Home, students: Students, reading: ReadingCard, grammar: () => PenCard('grammar'), writing: () => PenCard('writing'), today: Today }[screen] || Home;
+  view = f() || null;
+  document.title = 'SF Study Board' + (screen !== 'home' && CARDS[screen] ? ' · ' + CARDS[screen].name : screen === 'today' ? " · Today's memo" : '');
+}
+function topBar(title) {
+  return h('header', { class: 'top' },
+    h('button', { class: 'logo', onclick: () => go('home'), title: '첫 화면으로' }, 'SF Study Board'),
+    title ? h('span', { class: 'where' }, title) : null,
+    h('span', { class: 'sp' }),
+    stuSelect(),
+    h('button', { class: 'btn', onclick: () => go('today'), 'aria-pressed': String(screen === 'today') }, "Today's memo"),
+    h('button', { class: 'btn', onclick: () => logout() }, '로그아웃'),
+    EMB ? null : h('button', { class: 'btn', onclick: closeWin }, '닫기'));
+}
+function needStudent() {
+  return h('div', { class: 'card' }, h('p', null, '먼저 학생을 추가하세요.'), h('div', null, h('button', { class: 'btn ink', onclick: () => go('students') }, '학생 관리')));
+}
+
+/* ======================= 첫 화면 ======================= */
+function Home() {
+  const cards = ['reading', 'grammar', 'writing'].map(c => h('button', { class: 'hcard', onclick: () => go(c), disabled: !sid, 'data-card': c },
+    h('span', { class: 't' }, CARDS[c].name), h('span', { class: 'd' }, CARDS[c].desc[0], h('br'), CARDS[c].desc[1])));
+  const hint = h('p', { class: 'hint' });
+  const paintHint = () => { hint.textContent = !studentsReady ? (ST.online ? '학생 목록을 불러오는 중…' : '인터넷이 끊겨 학생 목록을 기다리는 중입니다. 연결되면 바로 나타납니다.') : !students.length ? '먼저 「학생 관리」에서 학생을 추가하세요.' : '학생을 고르고 카드를 누르세요. 수업이 끝나면 Today\'s memo를 내려받아 Claude에게 주세요.'; cards.forEach(b => b.disabled = !sid); };
+  paintHint();
+  $('app').replaceChildren(h('main', { class: 'home' },
+    h('h1', { class: 'neon' }, 'SF Study Board'),
+    h('p', { class: 'sub' }, 'Reading · Grammar · Writing — 설명하고, 다음 시간에 확인할 것을 메모합니다'),
+    h('div', { class: 'hstu' }, h('span', null, '학생'), stuSelect(), h('button', { class: 'btn', onclick: () => go('students') }, '학생 관리')),
+    h('div', { class: 'cards' }, cards),
+    h('div', { class: 'foot' }, h('button', { class: 'btn', onclick: () => go('today'), disabled: !sid, id: 'homeToday' }, "Today's memo"), h('button', { class: 'btn', onclick: () => logout() }, '로그아웃'), EMB ? null : h('button', { class: 'btn', onclick: closeWin }, '닫기')),
+    hint));
+  return { onStudents: () => { paintHint(); const t = $('homeToday'); if (t) t.disabled = !sid; } };
+}
+
+/* ======================= 학생 관리 ======================= */
+function Students() {
+  const list = h('ul', { class: 'list' });
+  const name = h('input', { placeholder: '이름 또는 별칭', maxlength: 30, value: store.draft.get('stu:new') || '', oninput: () => store.draft.set('stu:new', name.value) });
+  const msg = h('p', { class: 'note', 'aria-live': 'polite' });
+  async function add() {
+    const n = oneLine(name.value); if (!n) { name.focus(); return; }
+    const id = store.newId();
+    try { await put('student', { id, name: n }); store.draft.clear('stu:new'); name.value = ''; setSid(id); msg.textContent = n + ' 추가'; }
+    catch (e) { saveErr(e); }
+  }
+  async function rename(s) {
+    const inp = h('input', { value: s.name, maxlength: 30 });
+    const v = await ask('이름 바꾸기', [inp], [{ label: '취소', value: null }, { label: '저장', value: 'ok', ink: true }]);
+    if (v !== 'ok') return; const n = oneLine(inp.value); if (!n || n === s.name) return;
+    try { await put('student', { ...s, name: n }); } catch (e) { saveErr(e); }
+  }
+  async function remove(s) {
+    if (!ST.online) { banner('deloff', '학생 삭제는 인터넷이 연결된 상태에서 해 주세요. (끊긴 동안에는 이 기기가 모르는 기록을 지울 수 없습니다)'); return; }
+    const chk = h('input', { type: 'checkbox' });
+    const v = await ask('학생 삭제', ['「' + s.name + '」의 보드·메모가 모두 지워지고 되살릴 수 없습니다.', h('label', { class: 'inline' }, chk, '되살릴 수 없다는 것을 확인했습니다')],
+      [{ label: '취소', value: null }, { label: '삭제', value: 'del', ink: true }]);
+    if (v !== 'del' || !chk.checked) return;
+    try {
+      let n = 0; msg.textContent = '삭제 중…';
+      for (const k of ALL_KINDS) {
+        const rows = await listOnce(k, s.id);
+        for (const r of rows) {
+          if (k === 'board') await store.remove('stroke', s.id, r.id);   // 선 데이터를 먼저 지운다(중간에 끊겨도 장이 남아 다시 지울 수 있음)
+          await store.remove(k, s.id, r.id); n++;
+          msg.textContent = '삭제 중… ' + n + '건';
+        }
+      }
+      await store.remove('student', null, s.id);
+      msg.textContent = '「' + s.name + '」 삭제 완료 (' + n + '건).';
+    } catch (e) { msg.textContent = '삭제가 중간에 멈췄습니다. 같은 학생을 다시 삭제하면 남은 것부터 이어서 지웁니다.'; if (e && e.code) saveErr(e); }
+  }
+  function paint() {
+    if (!studentsReady) { list.replaceChildren(h('li', null, h('span'), h('p', { class: 'loading' }, '불러오는 중'))); return; }
+    if (!students.length) { list.replaceChildren(h('li', null, h('span'), h('p', { class: 'empty' }, '아직 학생이 없습니다.'))); return; }
+    list.replaceChildren(...students.map(s => h('li', { class: s.id === sid ? 'sel' : '' },
+      h('input', { type: 'radio', name: 'stu', checked: s.id === sid, onchange: () => setSid(s.id), 'aria-label': '고르기' }),
+      h('span', { class: 't1' }, s.name),
+      h('span', { class: 'btns' }, h('button', { class: 'btn sm', onclick: () => rename(s) }, '이름 바꾸기'), h('button', { class: 'btn sm', onclick: () => remove(s) }, '삭제')))));
+  }
+  paint();
+  $('app').replaceChildren(topBar('학생 관리'), h('div', { class: 'page' },
+    h('section', { class: 'card' }, h('h3', null, '학생 추가'),
+      h('div', { class: 'row' }, h('div', { class: 'grow' }, name), h('button', { class: 'btn ink', onclick: add }, '추가')),
+      h('p', { class: 'note' }, '실명 대신 이름만 또는 별칭을 권합니다.'), msg),
+    h('section', { class: 'card' }, h('h3', null, '학생 목록'), list)));
+  name.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+  return { onStudents: paint };
+}
+function listOnce(kind, s) {   // 그 학생의 한 종류 목록을 한 번만 받는다(삭제용)
+  return new Promise((res, rej) => {
+    let done = false, un = null;
+    const t = setTimeout(() => { if (!done) { done = true; if (un) un(); rej(new Error('timeout')); } }, 20000);
+    try { un = store.watch(kind, s, rows => { if (done) return; done = true; clearTimeout(t); setTimeout(() => un && un(), 0); res(rows); }); }
+    catch (e) { clearTimeout(t); rej(e); }
+  });
+}
+
+/* ======================= 메모판 (세 카드 공통) ======================= */
+const memosOf = card => (data.memo || []).filter(m => (m.card || 'grammar') === card);
+function nextMemoNo() { return (data.memo || []).reduce((a, m) => Math.max(a, m.n || 0), 0) + 1; }
+function fixMemoNumbers() {   // 두 기기가 끊긴 채 같은 번호를 만들면 나중에 만든 쪽에 새 번호
+  if (!ST.online || !ready.memo) return;
+  const rows = data.memo, seen = new Set(); let max = rows.reduce((a, m) => Math.max(a, m.n || 0), 0);
+  for (const r of rows) { if (!r.n || seen.has(r.n)) { max++; put('memo', { ...r, n: max }).catch(saveErr); } else seen.add(r.n); }
+}
+function memoLine(m, withCard) {
+  const sub = [m.note, [m.book, m.unit].filter(Boolean).join(' '), withCard ? '' : (m.date || '').slice(5)].filter(Boolean).join(' · ');
+  return h('span', { class: 'tx' }, oneLine(m.text), sub ? h('span', { class: 'sub' }, sub) : null);
+}
+async function editMemo(m) {
+  const t = h('textarea', { rows: 3, value: m.text }), n = h('input', { value: m.note || '', placeholder: '메모 (선택)' });
+  const v = await ask('메모 고치기', [t, n], [{ label: '취소', value: null }, { label: '저장', value: 'ok', ink: true }]);
+  if (v !== 'ok' || !oneLine(t.value)) return;
+  try { await put('memo', { ...m, text: t.value.trim(), note: oneLine(n.value) }); } catch (e) { saveErr(e); }
+}
+async function deleteMemo(m) {
+  const v = await ask('메모 삭제', ['「' + short(m.text, 50) + '」 메모를 지울까요? 되살릴 수 없습니다.'], [{ label: '취소', value: null }, { label: '삭제', value: 'del', ink: true }]);
+  if (v === 'del') try { await store.remove('memo', sid, m.id); } catch (e) { saveErr(e); }
+}
+function MemoPad(card) {
+  const C = CARDS[card], dk = 'memo:' + card + ':' + sid, bk = 'memobu:' + card + ':' + sid;
+  let bu = {}; try { bu = JSON.parse(store.draft.get(bk) || '{}'); } catch (e) { }
+  const text = h('textarea', { rows: 3, placeholder: C.memoPh, value: store.draft.get(dk) || '', 'aria-label': '메모 내용' });
+  const note = h('input', { placeholder: '메모 (선택) — 예: 학생이 헷갈린 점', value: store.draft.get(dk + ':n') || '', 'aria-label': '메모' });
+  const book = h('input', { placeholder: '교재 (선택)', value: bu.book || '', list: 'dlBook' + card, 'aria-label': '교재' });
+  const unit = h('input', { placeholder: '단원 (선택)', value: bu.unit || '', list: 'dlUnit' + card, 'aria-label': '단원' });
+  const saveBtn = h('button', { class: 'btn ink' }, '저장');
+  const msg = h('span', { class: 'note', 'aria-live': 'polite' });
+  const list = h('ul', { class: 'mlist' }), older = h('ul', { class: 'mlist' });
+  const olderBox = h('details', { class: 'fold' }, h('summary', null, '이전 날짜 메모'), older);
+  const dlb = h('span');
+  text.addEventListener('input', () => store.draft.set(dk, text.value));
+  note.addEventListener('input', () => store.draft.set(dk + ':n', note.value));
+  const keepBu = () => store.draft.set(bk, JSON.stringify({ book: book.value, unit: unit.value }));
+  book.addEventListener('input', keepBu); unit.addEventListener('input', keepBu);
+  async function save() {
+    const t = text.value.trim(); if (!t) { text.focus(); return; }
+    if (!ready.memo) { msg.textContent = '메모 목록을 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요.'; return; }
+    const rec = { id: store.newId(), n: nextMemoNo(), date: today(), text: t, note: oneLine(note.value), book: oneLine(book.value), unit: oneLine(unit.value), status: 'open', card };
+    saveBtn.disabled = true;
+    try { await put('memo', rec); text.value = ''; note.value = ''; store.draft.clear(dk); store.draft.clear(dk + ':n'); msg.textContent = C.letter + ' 메모 저장'; text.focus(); }
+    catch (e) { saveErr(e); }
+    saveBtn.disabled = false;
+  }
+  saveBtn.addEventListener('click', save);
+  text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); } });
+  function row(m, i, isToday) {
+    return h('li', { class: m.status === 'done' ? 'done' : '' }, h('span', { class: 'no' }, isToday ? C.letter + (i + 1) : (m.date || '').slice(5)), memoLine(m, isToday),
+      h('span', { class: 'btns' }, h('button', { class: 'btn sm', onclick: () => editMemo(m), title: '고치기' }, '고치기'), h('button', { class: 'btn sm', onclick: () => deleteMemo(m), title: '삭제' }, '삭제')));
+  }
+  function refresh() {
+    if (!ready.memo) { list.replaceChildren(h('li', null, h('span', { class: 'loading' }, '불러오는 중'))); return; }
+    const all = memosOf(card), td = all.filter(m => m.date === today()), old = all.filter(m => m.date !== today() && m.status !== 'done').reverse();
+    list.replaceChildren(...(td.length ? td.map((m, i) => row(m, i, true)) : [h('li', null, h('span', { class: 'empty' }, '오늘 메모가 아직 없습니다.'))]));
+    older.replaceChildren(...old.slice(0, 30).map(m => row(m, 0, false)));
+    olderBox.hidden = !old.length; olderBox.querySelector('summary').textContent = '이전 날짜의 처리 안 한 메모 ' + old.length + '개';
+    const all2 = (data.memo || []);
+    dlb.replaceChildren(dl('dlBook' + card, all2.map(m => m.book).concat((data.reading || []).map(r => r.book))), dl('dlUnit' + card, all2.map(m => m.unit).concat((data.reading || []).map(r => r.unit))));
+  }
+  const el = h('section', { class: 'card memo' }, h('h3', null, C.memoTitle), h('p', { class: 'note' }, C.memoHelp),
+    text, note, h('div', { class: 'g2' }, book, unit), h('div', { class: 'row' }, saveBtn, msg), h('p', { class: 'note' }, 'Ctrl+Enter로도 저장됩니다.'),
+    h('h3', null, '오늘 메모'), list, olderBox,
+    h('div', null, h('button', { class: 'btn sm', onclick: () => go('today') }, "Today's memo 보기 · 내려받기")), dlb);
+  refresh();
+  return { el, refresh, fill(t, b, u) { text.value = t; store.draft.set(dk, t); if (b) { book.value = b; } if (u) { unit.value = u; } keepBu(); text.focus(); text.scrollIntoView({ block: 'nearest' }); } };
+}
+
+/* ======================= Reading: 문장 표시 보드 ======================= */
+const TOOLS = [['u', '밑줄'], ['w', '물결 밑줄'], ['h', '형광펜'], ['b', '( ) 묶기'], ['k', '[ ] 묶기'], ['a', '꾸밈 화살표'], ['l', '이름표'], ['x', '표시 지우기']];
+const LABELS = ['S', 'V', 'O', 'C', 'OC', 'IO', 'DO'];
+const TOOL_HINT = {
+  u: '단어를 누르거나 끌어서 밑줄. 같은 자리를 다시 하면 지워집니다.', w: '단어를 누르거나 끌어서 물결 밑줄.', h: '단어를 누르거나 끌어서 형광펜.',
+  b: '덧붙인 말(살)을 끌어서 ( )로 묶습니다.', k: '덩어리를 끌어서 [ ]로 묶습니다.',
+  a: '① 꾸미는 말을 누르거나 끌고 → ② 꾸밈을 받는 단어를 누르면 화살표가 그려집니다. (Esc: 취소)',
+  l: '이름표를 고르고 단어를 누르거나 끌면 위에 붙습니다. V는 굵게 표시됩니다.', x: '단어를 누르면 그 단어에 걸린 표시를 지웁니다.'
+};
+const toksOf = t => String(t || '').trim().split(/\s+/).filter(Boolean);
+function SentView(opt) {   // opt: {edit, onChange}
+  const root = h('div', { class: 'sent' + (opt.edit ? ' edit' : '') });
+  let text = '', marks = [], toks = [], tool = 'u', label = 'S', anchor = null, dragTo = null, src = null, spans = [], ro = null, raf = 0;
+  const hint = opt.hintEl;
+  function set(t, m) { text = t || ''; toks = toksOf(text); marks = (m || []).filter(x => x && x.s < toks.length && x.e < toks.length && (x.t !== 'a' || x.to < toks.length)); src = null; anchor = null; draw(); }
+  function cover(i) { const c = new Set(); for (const m of marks) if (m.s <= i && i <= m.e) { if (m.t === 'u' || m.t === 'w' || m.t === 'h') c.add(m.t); if (m.t === 'l' && m.v === 'V') c.add('v'); } return c; }
+  function gapCover(i) { const c = new Set(); for (const m of marks) if ((m.t === 'u' || m.t === 'w' || m.t === 'h') && m.s <= i && i + 1 <= m.e) c.add(m.t); return c; }
+  function draw() {
+    root.replaceChildren(); spans = [];
+    if (!toks.length) { root.append(h('span', { class: 'note', style: 'font-family:var(--f-ui);font-size:14px' }, opt.edit ? '위 칸에 영어 문장을 넣으면 여기에 나옵니다.' : '')); return; }
+    const pv = new Set(); if (anchor !== null && dragTo !== null) { const a = Math.min(anchor, dragTo), b = Math.max(anchor, dragTo); for (let i = a; i <= b; i++) pv.add(i); }
+    toks.forEach((w, i) => {
+      marks.filter(m => (m.t === 'b' || m.t === 'k') && m.s === i).sort((x, y) => (y.e - y.s) - (x.e - x.s)).forEach(m => root.append(h('span', { class: 'br' }, m.t === 'b' ? '(' : '[')));
+      const cls = ['tk', ...cover(i)]; if (pv.has(i)) cls.push('pre'); if (src && i >= src.s && i <= src.e) cls.push('src');
+      const sp = h('span', { class: cls.join(' '), 'data-i': i }, w); spans.push(sp); root.append(sp);
+      marks.filter(m => (m.t === 'b' || m.t === 'k') && m.e === i).sort((x, y) => (x.e - x.s) - (y.e - y.s)).forEach(m => root.append(h('span', { class: 'br' }, m.t === 'b' ? ')' : ']')));
+      if (i < toks.length - 1) root.append(h('span', { class: ['gap', ...gapCover(i)].join(' ') }, ' '));
+    });
+    overlaySoon();
+  }
+  function overlaySoon() { cancelAnimationFrame(raf); raf = requestAnimationFrame(overlay); }
+  function overlay() {
+    root.querySelectorAll('svg.ov,.lab').forEach(x => x.remove());
+    if (!spans.length || !root.isConnected) return;
+    const R = root.getBoundingClientRect(), rr = i => { const r = spans[i].getBoundingClientRect(); return { l: r.left - R.left, r: r.right - R.left, t: r.top - R.top, b: r.bottom - R.top }; };
+    const firstLine = (s, e) => { const a = rr(s); let l = a.l, r = a.r; for (let i = s + 1; i <= e; i++) { const x = rr(i); if (Math.abs(x.t - a.t) > 4) break; r = x.r; } return { l, r, t: a.t, b: a.b }; };
+    const svg = sv('svg', { class: 'ov' }); const mid = 'ah' + Math.random().toString(36).slice(2, 8);
+    const defs = sv('defs'), mk = sv('marker', { id: mid, viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' });
+    mk.append(sv('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#1d1e1f' })); defs.append(mk); svg.append(defs);
+    let any = false;
+    for (const m of marks) {
+      if (m.t === 'a') {
+        const a = firstLine(m.s, m.e), b = rr(m.to);
+        const x1 = (a.l + a.r) / 2, y1 = a.b + 2, x2 = (b.l + b.r) / 2, y2 = b.b + 2, d = 16 + Math.min(18, Math.abs(x2 - x1) * 0.05);
+        svg.append(sv('path', { d: `M${x1},${y1} C${x1},${y1 + d} ${x2},${y2 + d} ${x2},${y2 + 3}`, fill: 'none', stroke: '#1d1e1f', 'stroke-width': '1.8', 'marker-end': `url(#${mid})` }));
+        any = true;
+      } else if (m.t === 'l') {
+        const a = firstLine(m.s, m.e); const lab = h('span', { class: 'lab' }, m.v); lab.style.left = ((a.l + a.r) / 2) + 'px'; lab.style.top = (a.t - 22) + 'px'; root.append(lab);
+      }
+    }
+    if (any) root.append(svg);
+  }
+  function addSpan(s, e) {
+    if (tool === 'x') { const i = s; const before = marks.length; marks = marks.filter(m => !((m.s <= i && i <= m.e) || (m.t === 'a' && m.to === i))); if (marks.length !== before) changed(); else draw(); return; }
+    if (tool === 'a') {
+      if (!src) { src = { s, e }; if (hint) hint.textContent = '② 이제 꾸밈을 받는 단어를 누르세요. (Esc: 취소)'; draw(); return; }
+      if (s === e && (s < src.s || s > src.e)) { marks.push({ t: 'a', s: src.s, e: src.e, to: s }); src = null; if (hint) hint.textContent = TOOL_HINT.a; changed(); return; }
+      src = { s, e }; draw(); return;
+    }
+    const m = tool === 'l' ? { t: 'l', s, e, v: label } : { t: tool, s, e };
+    const k = marks.findIndex(x => x.t === m.t && x.s === s && x.e === e && (x.v || '') === (m.v || ''));
+    if (k >= 0) marks.splice(k, 1); else { if (tool === 'l') marks = marks.filter(x => !(x.t === 'l' && x.s === s && x.e === e)); marks.push(m); }
+    changed();
+  }
+  function changed() { draw(); if (opt.onChange) opt.onChange(marks.slice()); }
+  if (opt.edit) {
+    root.addEventListener('mousedown', e => { const t = e.target.closest('.tk'); if (!t) return; e.preventDefault(); anchor = dragTo = +t.dataset.i; draw(); });
+    root.addEventListener('mouseover', e => { if (anchor === null) return; const t = e.target.closest('.tk'); if (!t) return; const i = +t.dataset.i; if (i !== dragTo) { dragTo = i; draw(); } });
+    document.addEventListener('mouseup', function up() { if (!root.isConnected) { document.removeEventListener('mouseup', up); return; } if (anchor === null) return; const a = Math.min(anchor, dragTo), b = Math.max(anchor, dragTo); anchor = dragTo = null; addSpan(a, b); });
+    document.addEventListener('keydown', function k(e) { if (!root.isConnected) { document.removeEventListener('keydown', k); return; } if (e.key === 'Escape' && src) { src = null; if (hint) hint.textContent = TOOL_HINT.a; draw(); } });
+  }
+  ro = new ResizeObserver(overlaySoon); ro.observe(root);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(overlaySoon);
+  return { el: root, set, getMarks: () => marks.slice(), setTool(t, l) { tool = t; if (l) label = l; src = null; if (hint) hint.textContent = TOOL_HINT[t]; draw(); }, clear() { marks = []; changed(); }, redraw: draw, stop() { ro.disconnect(); } };
+}
+function ReadingCard() {
+  if (!sid) { $('app').replaceChildren(topBar('Reading'), h('div', { class: 'page' }, needStudent())); return null; }
+  const dk = 'rd:' + sid;
+  let E = blankRd(), dirty = false, restored = false;
+  function blankRd() { return { id: store.newId(), text: '', ko: '', note: '', marks: [], book: '', unit: '' }; }
+  try { const d = JSON.parse(store.draft.get(dk) || 'null'); if (d && d.id) { E = Object.assign(blankRd(), d); dirty = true; restored = true; } } catch (e) { }
+  const pick = h('select', { 'aria-label': '설명한 문장' });
+  const hintEl = h('p', { class: 'hintline' });
+  const SVw = SentView({ edit: true, hintEl, onChange: m => { E.marks = m; touch(); } });
+  const tEn = h('textarea', { rows: 2, placeholder: '설명할 영어 문장을 붙여 넣으세요', style: 'font-family:var(--f-en);font-size:19px', 'aria-label': '영어 문장' });
+  const tKo = h('textarea', { rows: 2, placeholder: '해석 (선택)', 'aria-label': '해석' });
+  const tNote = h('textarea', { rows: 4, placeholder: '설명 (선택) — 구조, 끊어 읽기, 주의할 점', 'aria-label': '설명' });
+  const tBook = h('input', { placeholder: '교재 (선택)', list: 'dlRBook', 'aria-label': '교재' }), tUnit = h('input', { placeholder: '단원 (선택)', list: 'dlRUnit', 'aria-label': '단원' });
+  const state = h('span', { class: 'dirty', 'aria-live': 'polite' });
+  const warn = h('p', { class: 'note' });
+  const toolBtns = TOOLS.map(([t, nm]) => h('button', { class: 'tool', 'aria-pressed': String(t === 'u'), 'data-t': t, onclick: () => selTool(t) }, nm));
+  const labSel = h('select', { style: 'width:auto', 'aria-label': '이름표', onchange: () => selTool('l') }, LABELS.map(l => h('option', { value: l }, l)));
+  function selTool(t) { toolBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t))); SVw.setTool(t, labSel.value); }
+  const showKo = h('div', { class: 'showbox', hidden: true }), showNote = h('div', { class: 'showbox', hidden: true });
+  const stage = h('div', { class: 'stage' },
+    h('div', { class: 'toolbar' }, toolBtns, labSel, h('span', { class: 'sep' }), h('button', { class: 'tool', onclick: async () => { if (!E.marks.length) return; const v = await ask('표시 모두 지우기', ['이 문장의 표시를 모두 지울까요?'], [{ label: '취소', value: null }, { label: '지우기', value: 'y', ink: true }]); if (v === 'y') SVw.clear(); } }, '표시 모두 지우기'),
+      h('span', { class: 'sep' }), h('button', { class: 'tool', id: 'rdFull', onclick: () => fullMode(!stage.classList.contains('full')) }, '크게 보기')),
+    hintEl, SVw.el,
+    h('div', { class: 'row fullonly', hidden: true }, h('button', { class: 'btn', onclick: () => { showKo.hidden = !showKo.hidden; paintShow(); } }, '해석 보기/가리기'), h('button', { class: 'btn', onclick: () => { showNote.hidden = !showNote.hidden; paintShow(); } }, '설명 보기/가리기'), h('button', { class: 'btn', onclick: () => toggleFull(stage) }, '전체 화면'), h('button', { class: 'btn ink', onclick: () => fullMode(false) }, '작게 보기')),
+    showKo, showNote);
+  function paintShow() { showKo.replaceChildren(h('span', { class: 'lb' }, '해석'), h('div', null, E.ko || '(해석 없음)')); showNote.replaceChildren(h('span', { class: 'lb' }, '설명'), h('div', { class: 'nt' }, E.note || '(설명 없음)')); }
+  function fullMode(on) { stage.classList.toggle('full', on); stage.querySelector('.fullonly').hidden = !on; if (!on) { showKo.hidden = true; showNote.hidden = true; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } $('rdFull').textContent = on ? '작게 보기' : '크게 보기'; SVw.redraw(); }
+  const hideBox = h('input', { type: 'checkbox', checked: store.draft.get('pref:rdHide') === '1', onchange: () => { store.draft.set('pref:rdHide', hideBox.checked ? '1' : ''); paintHide(); } });
+  function paintHide() { tKo.classList.toggle('masked', hideBox.checked); tNote.classList.toggle('masked', hideBox.checked); }
+  const memo = MemoPad('reading');
+  function load(rec, isRestore) {
+    E = Object.assign(blankRd(), JSON.parse(JSON.stringify(rec)));
+    tEn.value = E.text || ''; tKo.value = E.ko || ''; tNote.value = E.note || ''; tBook.value = E.book || ''; tUnit.value = E.unit || '';
+    SVw.set(E.text, E.marks || []); E.marks = SVw.getMarks(); dirty = !!isRestore; paintState(); paintPick(); paintShow(); warn.textContent = '';
+  }
+  function touch() { dirty = true; store.draft.set(dk, JSON.stringify(E)); paintState(); }
+  function paintState() { const saved = (data.reading || []).some(r => r.id === E.id); state.textContent = dirty ? (saved ? '저장하지 않은 변경 있음' : '아직 저장하지 않은 새 문장') : (saved ? '저장됨' : ''); }
+  tEn.addEventListener('input', () => { const n0 = toksOf(E.text).length; E.text = tEn.value; const n1 = toksOf(E.text).length; SVw.set(E.text, E.marks); const kept = SVw.getMarks(); warn.textContent = (E.marks.length && n0 !== n1) ? '문장을 고쳐 표시 위치가 달라졌을 수 있습니다. 표시를 확인해 주세요.' : ''; E.marks = kept; touch(); });
+  tKo.addEventListener('input', () => { E.ko = tKo.value; touch(); });
+  tNote.addEventListener('input', () => { E.note = tNote.value; touch(); });
+  tBook.addEventListener('input', () => { E.book = tBook.value; touch(); });
+  tUnit.addEventListener('input', () => { E.unit = tUnit.value; touch(); });
+  async function save() {
+    if (!oneLine(E.text)) { tEn.focus(); return false; }
+    const rec = { id: E.id, text: E.text.trim(), ko: E.ko.trim(), note: E.note.trim(), marks: SVw.getMarks(), book: oneLine(E.book), unit: oneLine(E.unit) };
+    try { await put('reading', rec); dirty = false; store.draft.clear(dk); paintState(); return true; }
+    catch (e) { if (e && e.code === 'gone') { E.id = store.newId(); touch(); banner('gone', '다른 기기에서 지운 문장이라, 새 문장으로 저장하려면 「저장」을 한 번 더 누르세요.'); } else saveErr(e); return false; }
+  }
+  async function leaveEditor() {   // 다른 문장으로 바꾸기 전에 확인
+    if (!dirty || !oneLine(E.text)) return true;
+    const v = await ask('저장하지 않은 변경', ['지금 문장에 저장하지 않은 변경이 있습니다.'], [{ label: '취소', value: null }, { label: '버리기', value: 'drop' }, { label: '저장', value: 'save', ink: true }]);
+    if (v === 'save') return await save();
+    if (v === 'drop') { store.draft.clear(dk); return true; }
+    return false;
+  }
+  pick.addEventListener('change', async () => {
+    const id = pick.value; if (id === E.id) return;
+    if (!(await leaveEditor())) { pick.value = E.id; return; }
+    if (id === '__new') load(blankRd()); else { const r = (data.reading || []).find(x => x.id === id); if (r) load(r); }
+  });
+  async function del() {
+    const saved = (data.reading || []).find(r => r.id === E.id);
+    if (!saved) { load(blankRd()); store.draft.clear(dk); return; }
+    const v = await ask('문장 삭제', ['「' + short(saved.text, 50) + '」과 표시·설명을 지울까요? 되살릴 수 없습니다.'], [{ label: '취소', value: null }, { label: '삭제', value: 'del', ink: true }]);
+    if (v !== 'del') return;
+    try { await store.remove('reading', sid, saved.id); store.draft.clear(dk); load(blankRd()); } catch (e) { saveErr(e); }
+  }
+  function paintPick() {
+    const rows = (data.reading || []).slice().reverse();
+    const opts = [h('option', { value: '__new', selected: !rows.some(r => r.id === E.id) }, '+ 새 문장' + (rows.some(r => r.id === E.id) ? '' : (oneLine(E.text) ? ' (작성 중)' : '')))];
+    if (!ready.reading) opts.push(h('option', { value: '', disabled: true }, '불러오는 중…'));
+    rows.forEach(r => opts.push(h('option', { value: r.id, selected: r.id === E.id }, dayOf(r.created).slice(5) + ' · ' + short(r.text, 46))));
+    pick.replaceChildren(...opts);
+  }
+  const dls = h('span');
+  function paintDl() { const R = data.reading || [], M = data.memo || []; dls.replaceChildren(dl('dlRBook', R.map(r => r.book).concat(M.map(m => m.book))), dl('dlRUnit', R.map(r => r.unit).concat(M.map(m => m.unit)))); }
+  $('app').replaceChildren(topBar('Reading'), h('div', { class: 'page' },
+    h('div', { class: 'work' },
+      h('section', { class: 'card' },
+        h('div', { class: 'selrow' }, h('span', { class: 'lbl' }, '설명한 문장'), pick, h('button', { class: 'btn sm', onclick: async () => { if (await leaveEditor()) load(blankRd()); } }, '+ 새 문장'), h('span', { class: 'grow' }), state),
+        restored ? h('p', { class: 'warn' }, '저장하지 않은 입력을 되살렸습니다. 확인한 뒤 「저장」을 누르세요.') : null,
+        h('div', { class: 'g2' }, tBook, tUnit), tEn, stage, warn,
+        h('label', { class: 'f' }, '해석', tKo), h('label', { class: 'f' }, '설명', tNote),
+        h('div', { class: 'row' }, h('button', { class: 'btn ink', onclick: save }, '저장'),
+          h('button', { class: 'btn', onclick: () => { if (oneLine(E.text)) memo.fill(E.text.trim(), E.book, E.unit); else tEn.focus(); } }, '이 문장을 메모판에 넣기'),
+          h('button', { class: 'btn', onclick: del }, '삭제'), h('span', { class: 'grow' }),
+          h('label', { class: 'inline' }, hideBox, '해석·설명 가리기 (미러링용)'))),
+      memo.el), dls));
+  load(E, restored); selTool('u'); paintHide(); paintDl();
+  return {
+    onData(k) {
+      if (k === 'memo') { memo.refresh(); fixMemoNumbers(); paintDl(); }
+      if (k === 'reading') {
+        paintPick(); paintState(); paintDl();
+        const r = (data.reading || []).find(x => x.id === E.id);
+        if (r && !dirty && JSON.stringify([r.text, r.ko, r.note, r.marks || [], r.book, r.unit]) !== JSON.stringify([E.text, E.ko, E.note, E.marks, E.book, E.unit])) load(r);   // 다른 기기에서 고친 내용
+      }
+    },
+    leave() { SVw.stop(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+  };
+}
+
+/* ======================= Grammar · Writing: 필기 보드 ======================= */
+const COLORS = [['#1d1e1f', '검정'], ['#1f5fd1', '파랑'], ['#d12f2f', '빨강']];
+const SIZES = [['가늘게', 3, 30], ['보통', 5, 42], ['굵게', 9, 60]];
+const PTOOLS = [['p', '펜'], ['h', '형광펜'], ['l', '직선'], ['a', '화살표'], ['t', '글자'], ['e', '지우개']];
+function rdp(pts, eps) {   // [x,y,...] 점 줄이기
+  const n = pts.length / 2; if (n < 3) return pts.slice();
+  const keep = new Uint8Array(n); keep[0] = keep[n - 1] = 1; const st = [[0, n - 1]];
+  while (st.length) { const [a, b] = st.pop(); let md = 0, mi = -1; const ax = pts[2 * a], ay = pts[2 * a + 1], bx = pts[2 * b], by = pts[2 * b + 1];
+    for (let i = a + 1; i < b; i++) { const d = segDist(pts[2 * i], pts[2 * i + 1], ax, ay, bx, by); if (d > md) { md = d; mi = i; } }
+    if (md > eps && mi > 0) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
+  const out = []; for (let i = 0; i < n; i++) if (keep[i]) out.push(pts[2 * i], pts[2 * i + 1]); return out;
+}
+function segDist(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy; let t = L ? ((px - ax) * dx + (py - ay) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); const x = ax + t * dx, y = ay + t * dy; return Math.hypot(px - x, py - y); }
+function drawObj(g, o) {
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  if (o.k === 't') { g.fillStyle = o.c; g.font = `500 ${o.s}px "Noto Sans KR", system-ui, sans-serif`; g.textBaseline = 'top'; g.fillText(o.t, o.x, o.y); g.restore(); return; }
+  g.strokeStyle = o.c; g.lineWidth = o.w; if (o.k === 'h') { g.globalAlpha = 0.35; g.lineCap = 'butt'; }
+  const p = o.p || [];
+  if (o.k === 'l' || o.k === 'a') {
+    g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); g.stroke();
+    if (o.k === 'a') { const ang = Math.atan2(p[3] - p[1], p[2] - p[0]), L = 12 + o.w * 2.6; g.fillStyle = o.c; g.beginPath(); g.moveTo(p[2], p[3]); g.lineTo(p[2] - L * Math.cos(ang - 0.42), p[3] - L * Math.sin(ang - 0.42)); g.lineTo(p[2] - L * Math.cos(ang + 0.42), p[3] - L * Math.sin(ang + 0.42)); g.closePath(); g.fill(); }
+    g.restore(); return;
+  }
+  if (p.length === 2) { g.fillStyle = o.c; g.beginPath(); g.arc(p[0], p[1], o.w / 2, 0, Math.PI * 2); g.fill(); g.restore(); return; }
+  g.beginPath(); g.moveTo(p[0], p[1]);
+  for (let i = 2; i < p.length - 2; i += 2) { const mx = (p[i] + p[i + 2]) / 2, my = (p[i + 1] + p[i + 3]) / 2; g.quadraticCurveTo(p[i], p[i + 1], mx, my); }
+  g.lineTo(p[p.length - 2], p[p.length - 1]); g.stroke(); g.restore();
+}
+function hitObj(o, x, y, g) {
+  if (o.k === 't') { g.font = `500 ${o.s}px "Noto Sans KR", system-ui, sans-serif`; const w = g.measureText(o.t).width; return x >= o.x - 6 && x <= o.x + w + 6 && y >= o.y - 6 && y <= o.y + o.s * 1.25 + 6; }
+  const p = o.p || [], tol = (o.w || 4) / 2 + 9;
+  if (p.length === 2) return Math.hypot(x - p[0], y - p[1]) < tol;
+  for (let i = 0; i < p.length - 2; i += 2) if (segDist(x, y, p[i], p[i + 1], p[i + 2], p[i + 3]) < tol) return true;
+  return false;
+}
+function PenCard(card) {
+  const C = CARDS[card];
+  if (!sid) { $('app').replaceChildren(topBar(C.name), h('div', { class: 'page' }, needStudent())); return null; }
+  const lastKey = 'pb:' + card + ':' + sid;
+  let bid = null, objs = [], loaded = false, undo = [], redo = [], tool = 'p', color = COLORS[0][0], size = 1, curO = null, tin = null, loadSeq = 0;
+  const pick = h('select', { 'aria-label': '필기 장' });
+  const title = h('input', { class: 'title', placeholder: '장 제목', 'aria-label': '장 제목' });
+  const meter = h('span', { class: 'meter' });
+  const cv = h('canvas'), box = h('div', { class: 'canvasbox' }, cv), coverEl = h('div', { class: 'cover' });
+  const base = document.createElement('canvas');
+  const g = cv.getContext('2d'), bg = base.getContext('2d');
+  let dpr = 1, cw = 0, chh = 0;
+  const toolBtns = PTOOLS.map(([t, nm]) => h('button', { class: 'tool', 'data-t': t, 'aria-pressed': String(t === tool), onclick: () => setTool(t) }, nm));
+  const colBtns = COLORS.map(([c, nm]) => h('button', { class: 'swatch', title: nm, 'aria-label': nm, style: 'background:' + c, 'aria-pressed': String(c === color), onclick: () => { color = c; colBtns.forEach(b => b.setAttribute('aria-pressed', String(b.title === nm))); } }));
+  const sizeBtns = SIZES.map(([nm], i) => h('button', { class: 'tool', 'aria-pressed': String(i === size), onclick: () => { size = i; sizeBtns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i))); } }, nm));
+  function setTool(t) { commitText(); tool = t; toolBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t))); cv.style.cursor = t === 'e' ? 'cell' : t === 't' ? 'text' : 'crosshair'; }
+  const stage = h('div', { class: 'stage' },
+    h('div', { class: 'toolbar' }, toolBtns, h('span', { class: 'sep' }), colBtns, h('span', { class: 'sep' }), sizeBtns, h('span', { class: 'sep' }),
+      h('button', { class: 'tool', onclick: doUndo, title: 'Ctrl+Z' }, '되돌리기'), h('button', { class: 'tool', onclick: doRedo, title: 'Ctrl+Y' }, '다시'),
+      h('button', { class: 'tool', onclick: clearAll }, '모두 지우기'), h('span', { class: 'sep' }),
+      h('button', { class: 'tool', id: 'pbFull', onclick: () => fullMode(!stage.classList.contains('full')) }, '크게 보기'), meter),
+    box);
+  function fullMode(on) { stage.classList.toggle('full', on); $('pbFull').textContent = on ? '작게 보기' : '크게 보기'; if (on) toggleFull(stage); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); fit(); }
+  const memo = MemoPad(card);
+  const boards = () => (data.board || []).filter(b => (b.card || 'grammar') === card);
+  function paintPick() {
+    const rows = boards().slice().reverse();
+    const opts = rows.map(b => h('option', { value: b.id, selected: b.id === bid }, (b.date || dayOf(b.created)).slice(5) + ' · ' + (b.title || '제목 없음')));
+    if (!ready.board) opts.unshift(h('option', { value: '' }, '불러오는 중…'));
+    else if (!rows.length) opts.unshift(h('option', { value: '' }, '아직 장이 없습니다'));
+    pick.replaceChildren(...opts); pick.disabled = !rows.length;
+    const b = boards().find(x => x.id === bid); if (b && document.activeElement !== title) title.value = store.draft.get('bt:' + bid) || b.title || '';
+  }
+  function showCover(t, btn) { coverEl.replaceChildren(h('div', null, h('p', null, t), btn || null)); if (!coverEl.isConnected) box.append(coverEl); }
+  function hideCover() { coverEl.remove(); }
+  async function newBoard() {
+    const n = boards().filter(b => b.date === today()).length + 1;
+    const rec = { id: store.newId(), date: today(), title: C.name + ' ' + n, card };
+    try { await put('board', rec); await openBoard(rec.id, true); } catch (e) { saveErr(e); }
+  }
+  async function openBoard(id, fresh) {
+    commitText(); bid = id; store.draft.set(lastKey, id); loaded = false; objs = []; undo = []; redo = []; paintPick(); redrawAll();
+    if (!id) { showCover('아직 장이 없습니다.', h('button', { class: 'btn ink', onclick: newBoard }, '새 장 만들기')); return; }
+    if (fresh) { loaded = true; hideCover(); paintMeter(); return; }
+    const seq = ++loadSeq; showCover('불러오는 중…');
+    try {
+      const r = await store.load('stroke', sid, id);
+      if (seq !== loadSeq) return;
+      objs = []; if (r && r.data) { try { const d = JSON.parse(r.data); objs = Array.isArray(d.o) ? d.o : []; } catch (e) { showCover('이 장의 필기를 읽지 못했습니다.'); return; } }
+      loaded = true; hideCover(); redrawAll(); paintMeter();
+    } catch (e) {
+      if (seq !== loadSeq) return;
+      showCover(e && e.code === 'network' ? '인터넷이 끊겨 이 장을 불러오지 못했습니다. 연결되면 「다시 불러오기」를 누르세요.' : '이 장을 불러오지 못했습니다.', h('button', { class: 'btn', onclick: () => openBoard(bid) }, '다시 불러오기'));
+    }
+  }
+  pick.addEventListener('change', () => { if (pick.value) openBoard(pick.value); });
+  async function saveTitle() {
+    const b = boards().find(x => x.id === bid); if (!b) return; const t = oneLine(title.value); store.draft.clear('bt:' + bid);
+    if (t && t !== b.title) try { await put('board', { ...b, title: t }); } catch (e) { saveErr(e); }
+  }
+  title.addEventListener('input', () => { if (bid) store.draft.set('bt:' + bid, title.value); });
+  title.addEventListener('change', saveTitle); title.addEventListener('keydown', e => { if (e.key === 'Enter') title.blur(); });
+  async function delBoard() {
+    const b = boards().find(x => x.id === bid); if (!b) return;
+    const v = await ask('장 삭제', ['「' + (b.title || '') + '」 장과 필기를 지울까요? 되살릴 수 없습니다.'], [{ label: '취소', value: null }, { label: '삭제', value: 'del', ink: true }]);
+    if (v !== 'del') return;
+    try { await store.remove('stroke', sid, b.id); await store.remove('board', sid, b.id); const rest = boards(); openBoard(rest.length ? rest[rest.length - 1].id : null); } catch (e) { saveErr(e); }
+  }
+  /* 그리기 */
+  function fit() {
+    const W = box.parentElement ? box.parentElement.clientWidth : 800;
+    const top = box.getBoundingClientRect().top, avail = Math.max(260, window.innerHeight - Math.max(0, top) - (stage.classList.contains('full') ? 24 : 70));
+    const w = Math.floor(Math.min(W, avail * BW / BH)), hh = Math.floor(w * BH / BW);
+    box.style.width = w + 'px'; box.style.height = hh + 'px';
+    dpr = window.devicePixelRatio || 1; cw = w; chh = hh;
+    cv.width = base.width = Math.max(1, Math.round(w * dpr)); cv.height = base.height = Math.max(1, Math.round(hh * dpr));
+    redrawAll();
+  }
+  function tf(ctx) { ctx.setTransform(dpr * cw / BW, 0, 0, dpr * chh / BH, 0, 0); }
+  function redrawAll() { bg.setTransform(1, 0, 0, 1, 0, 0); bg.clearRect(0, 0, base.width, base.height); tf(bg); for (const o of objs) drawObj(bg, o); show(); }
+  function show() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(base, 0, 0); if (curO) { tf(g); drawObj(g, curO); } }
+  const pos = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * BW / r.width), Math.round((e.clientY - r.top) * BH / r.height)]; };
+  function snap() { undo.push(JSON.stringify(objs)); if (undo.length > 60) undo.shift(); redo = []; }
+  function persist() {
+    paintMeter(); if (!bid || !loaded) return;
+    const dataStr = JSON.stringify({ v: 1, W: BW, H: BH, o: objs });
+    store.save('stroke', sid, { id: bid, data: dataStr }).catch(saveErr);
+  }
+  function paintMeter() { const L = JSON.stringify({ v: 1, W: BW, H: BH, o: objs }).length, p = Math.round(L / MAX_STROKE * 100); meter.textContent = '용량 ' + p + '%' + (p >= 85 ? ' — 새 장을 권합니다' : ''); meter.style.fontWeight = p >= 85 ? '700' : ''; }
+  let erasing = false, erased = false;
+  cv.addEventListener('mousedown', e => {
+    if (!loaded || e.button !== 0) return; e.preventDefault();
+    const [x, y] = pos(e);
+    if (tool === 't') { commitText(); openText(x, y); return; }
+    if (tool === 'e') { erasing = true; erased = false; snap(); eraseAt(x, y); return; }
+    const S = SIZES[size];
+    if (tool === 'p') curO = { k: 'p', c: color, w: S[1], p: [x, y] };
+    else if (tool === 'h') curO = { k: 'h', c: '#ffd400', w: S[1] * 5 + 6, p: [x, y] };
+    else curO = { k: tool, c: color, w: S[1], p: [x, y, x, y] };
+    show();
+  });
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+  function onMove(e) {
+    if (erasing) { const [x, y] = pos(e); eraseAt(x, y); return; }
+    if (!curO) return; const [x, y] = pos(e), p = curO.p;
+    if (curO.k === 'l' || curO.k === 'a') { p[2] = x; p[3] = y; }
+    else { const lx = p[p.length - 2], ly = p[p.length - 1]; if (Math.hypot(x - lx, y - ly) < 2) return; p.push(x, y); }
+    show();
+  }
+  function onUp() {
+    if (erasing) { erasing = false; if (erased) persist(); else undo.pop(); return; }
+    if (!curO) return; const o = curO; curO = null;
+    if ((o.k === 'l' || o.k === 'a') && Math.hypot(o.p[2] - o.p[0], o.p[3] - o.p[1]) < 6) { show(); return; }
+    if (o.k === 'p' || o.k === 'h') o.p = rdp(o.p, o.k === 'h' ? 1.2 : 0.8);
+    snap(); objs.push(o); tf(bg); drawObj(bg, o); show(); persist();
+  }
+  function eraseAt(x, y) { for (let i = objs.length - 1; i >= 0; i--) if (hitObj(objs[i], x, y, bg)) { objs.splice(i, 1); erased = true; } if (erased) redrawAll(); }
+  function openText(x, y) {
+    const S = SIZES[size], r = cv.getBoundingClientRect();
+    tin = h('input', { class: 'tin', 'aria-label': '글자' });
+    tin.style.left = (x * r.width / BW) + 'px'; tin.style.top = (y * r.height / BH) + 'px'; tin.style.fontSize = Math.max(12, S[2] * r.height / BH) + 'px'; tin.style.color = color;
+    tin.dataset.x = x; tin.dataset.y = y; tin.dataset.s = S[2]; tin.dataset.c = color;
+    tin.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitText(); } if (e.key === 'Escape') { tin.remove(); tin = null; } });
+    const me = tin; me.addEventListener('blur', () => setTimeout(() => { if (tin === me) commitText(); }, 0));
+    box.append(tin); setTimeout(() => me.focus(), 0);
+  }
+  function commitText() {
+    if (!tin) return; const t = tin.value.trim(), d = tin.dataset; tin.remove(); tin = null;
+    if (!t) return; snap(); objs.push({ k: 't', c: d.c, s: +d.s, x: +d.x, y: +d.y, t }); redrawAll(); persist();
+  }
+  function doUndo() { if (!undo.length || !loaded) return; redo.push(JSON.stringify(objs)); objs = JSON.parse(undo.pop()); redrawAll(); persist(); }
+  function doRedo() { if (!redo.length || !loaded) return; undo.push(JSON.stringify(objs)); objs = JSON.parse(redo.pop()); redrawAll(); persist(); }
+  async function clearAll() {
+    if (!loaded || !objs.length) return;
+    const v = await ask('모두 지우기', ['이 장의 필기를 모두 지울까요? 「되돌리기」로 되살릴 수 있습니다(이 화면을 떠나기 전까지).'], [{ label: '취소', value: null }, { label: '지우기', value: 'y', ink: true }]);
+    if (v === 'y') { snap(); objs = []; redrawAll(); persist(); }
+  }
+  function onKey(e) {
+    if (e.target.closest('input,textarea,select')) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); }
+    if (e.key === 'Escape' && stage.classList.contains('full')) fullMode(false);
+  }
+  document.addEventListener('keydown', onKey);
+  const memoToggle = h('input', { type: 'checkbox', checked: store.draft.get('pref:memoHide:' + card) !== '1', onchange: () => { store.draft.set('pref:memoHide:' + card, memoToggle.checked ? '' : '1'); work.classList.toggle('nomemo', !memoToggle.checked); memo.el.hidden = !memoToggle.checked; fit(); } });
+  const work = h('div', { class: 'work' },
+    h('section', { class: 'card' },
+      h('div', { class: 'selrow' }, h('span', { class: 'lbl' }, '필기 장'), pick, title, h('button', { class: 'btn sm', onclick: newBoard }, '+ 새 장'),
+        h('button', { class: 'btn sm', onclick: () => openBoard(bid) }, '다시 불러오기'), h('button', { class: 'btn sm', onclick: delBoard }, '장 삭제'),
+        h('label', { class: 'inline' }, memoToggle, '메모판')),
+      stage),
+    memo.el);
+  $('app').replaceChildren(topBar(C.name), h('div', { class: 'page' }, work));
+  if (!memoToggle.checked) { work.classList.add('nomemo'); memo.el.hidden = true; }
+  const ro = new ResizeObserver(() => fit()); ro.observe(work);
+  window.addEventListener('resize', fit);
+  setTool('p'); fit();
+  showCover('불러오는 중…');
+  let first = true;
+  return {
+    onData(k) {
+      if (k === 'memo') { memo.refresh(); fixMemoNumbers(); }
+      if (k === 'board') {
+        paintPick();
+        if (first) { first = false; const want = store.draft.get(lastKey), rows = boards(); const pickId = rows.some(b => b.id === want) ? want : (rows.length ? rows[rows.length - 1].id : null); openBoard(pickId); }
+        else if (bid && !boards().some(b => b.id === bid)) { const rows = boards(); openBoard(rows.length ? rows[rows.length - 1].id : null); }   // 다른 기기에서 지운 장
+      }
+    },
+    leave() { commitText(); ro.disconnect(); window.removeEventListener('resize', fit); window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); document.removeEventListener('keydown', onKey); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+  };
+}
+
+/* ======================= Today's memo ======================= */
+function memoExportText(list, label) {
+  const L = ["SF Study Board · Today's memo", '날짜: ' + label, '학생: ' + stuName(),
+    '요청: 스터디보드 리뷰 만들어줘 — Grammar는 같은 문법의 새 문장 문제, Reading은 해석 연습, Writing은 청크 배열 + 같은 유형 영작'];
+  for (const c of CARD_ORDER) {
+    const C = CARDS[c], items = list.filter(m => (m.card || 'grammar') === c);
+    L.push('', '[' + C.name + ']');
+    if (!items.length) L.push('(없음)');
+    items.forEach((m, i) => {
+      const where = [m.book, m.unit].filter(Boolean).join(' ');
+      L.push(C.letter + (i + 1) + '. ' + oneLine(m.text) + (m.note ? ' — 메모: ' + oneLine(m.note) : '') + (where ? ' 〔' + where + '〕' : '') + (label.startsWith('처리') ? ' (' + (m.date || '').slice(5) + ')' : ''));
+    });
+  }
+  return L.join('\n');
+}
+function Today() {
+  if (!sid) { $('app').replaceChildren(topBar("Today's memo"), h('div', { class: 'page' }, needStudent())); return null; }
+  const sel = h('select', { 'aria-label': '날짜', style: 'width:auto' });
+  const out = h('pre', { class: 'out', 'aria-label': '내려받을 내용' });
+  const groups = h('div', { class: 'g3' });
+  const msg = h('span', { class: 'note', 'aria-live': 'polite' });
+  const fb = h('div');
+  let choice = store.draft.get('pref:todaySel') || today();
+  const listFor = c => { const M = data.memo || []; return c === '__open' ? M.filter(m => m.status !== 'done') : M.filter(m => m.date === c); };
+  const labelFor = c => c === '__open' ? '처리 안 한 메모 전부 (' + today() + ' 기준)' : c;
+  function paint() {
+    if (!ready.memo) { sel.replaceChildren(h('option', null, '불러오는 중…')); out.textContent = ''; groups.replaceChildren(h('p', { class: 'loading' }, '불러오는 중')); return; }
+    const M = data.memo || [], dates = [...new Set(M.map(m => m.date).filter(Boolean))].sort().reverse();
+    if (!dates.includes(today())) dates.unshift(today());
+    if (choice !== '__open' && !dates.includes(choice)) choice = today();
+    sel.replaceChildren(...dates.map(d => h('option', { value: d, selected: d === choice }, d + (d === today() ? ' (오늘)' : '') + ' · ' + M.filter(m => m.date === d).length + '개')),
+      h('option', { value: '__open', selected: choice === '__open' }, '처리 안 한 메모 전부 · ' + M.filter(m => m.status !== 'done').length + '개'));
+    const list = listFor(choice);
+    out.textContent = memoExportText(list, labelFor(choice));
+    groups.replaceChildren(...CARD_ORDER.map(c => {
+      const items = list.filter(m => (m.card || 'grammar') === c);
+      return h('section', { class: 'card memo' }, h('h3', null, '[' + CARDS[c].name + '] ' + items.length + '개'),
+        items.length ? h('ul', { class: 'mlist' }, items.map((m, i) => h('li', { class: m.status === 'done' ? 'done' : '' }, h('span', { class: 'no' }, CARDS[c].letter + (i + 1)), memoLine(m, choice !== '__open'),
+          h('span', { class: 'btns' }, m.status === 'done' ? h('span', { class: 'tag' }, '처리됨') : null, h('button', { class: 'btn sm', onclick: () => editMemo(m) }, '고치기'), h('button', { class: 'btn sm', onclick: () => deleteMemo(m) }, '삭제'))))) : h('p', { class: 'empty' }, '없음'));
+    }));
+  }
+  sel.addEventListener('change', () => { choice = sel.value; store.draft.set('pref:todaySel', choice === '__open' ? '__open' : ''); paint(); });
+  async function markDone() {
+    const list = listFor(choice).filter(m => m.status !== 'done'); if (!list.length) { msg.textContent = '처리할 메모가 없습니다.'; return; }
+    const v = await ask('처리됨으로 표시', [list.length + '개 메모를 「처리됨」으로 표시할까요? 리뷰를 만든 뒤 누르면 다음에 헷갈리지 않습니다.'], [{ label: '취소', value: null }, { label: '표시', value: 'y', ink: true }]);
+    if (v !== 'y') return;
+    try { for (const m of list) await put('memo', { ...m, status: 'done', done: today() }); msg.textContent = list.length + '개 처리됨'; } catch (e) { saveErr(e); }
+  }
+  $('app').replaceChildren(topBar("Today's memo"), h('div', { class: 'page' },
+    h('section', { class: 'card' },
+      h('div', { class: 'selrow' }, h('span', { class: 'lbl' }, '날짜'), sel, h('span', { class: 'grow' }),
+        h('button', { class: 'btn ink', onclick: () => { if (!ready.memo) return; download('SF_StudyBoard_memo_' + (choice === '__open' ? 'open_' + today() : choice) + '.txt', out.textContent); msg.textContent = '내려받았습니다.'; } }, '내려받기 (.txt)'),
+        h('button', { class: 'btn', onclick: async () => { if (!ready.memo) return; msg.textContent = (await copyText(out.textContent, fb)) ? '복사했습니다. Claude 대화에 붙여 넣으세요.' : '자동 복사가 막혀 있습니다. 아래 글을 선택해 복사하세요.'; } }, '복사'),
+        h('button', { class: 'btn', onclick: markDone }, '처리됨으로 표시')),
+      h('p', { class: 'note' }, '내려받은 파일(또는 복사한 글)을 Claude에게 주고 「스터디보드 리뷰 만들어줘」라고 하면 Grammar·Reading·Writing Review Sheet(학생용·교사용)를 만듭니다.'),
+      msg, fb, out),
+    groups));
+  paint();
+  return { onData(k) { if (k === 'memo') { paint(); fixMemoNumbers(); } } };
+}
+
+/* ---------- 시작 ---------- */
+(async function start() {
+  $('pillText').textContent = '불러오는 중';
+  try { await store.start(); } catch (e) { }
+  store.onState(onStoreState);
+  if (!signedIn) showLogin('');
+})();
+</script>
+</body>
+</html>
