@@ -4,7 +4,7 @@
 > **덮어쓴다** — 이유는 결정로그, 사건은 작업대장. **4KB는 경보선**(넘으면 사실을 빼지 말고 구조를 다시 본다).
 > **공개 저장소다** — 민감 항목은 제목만, 상세는 비공개 문서.
 
-**갱신** 2026-12-15 (SFP-045) · **기준선** 2026-08-26 코드 실물 대조 = `검증됨` (그때 Firebase는 대상 밖 — 지금 상태는 아래 표)
+**갱신** 2026-12-16 (SFP-045) · **기준선** 2026-08-26 코드 실물 대조 = `검증됨` (그때 Firebase는 대상 밖 — 지금 상태는 아래 표)
 
 ```state-check
 index: index.html
@@ -24,7 +24,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 |---|---|---|
 | 코드 | `git log` · `state.py` | 검사됨 |
 | 원격 | `python3 _tools/state/state.py --fetch` | **검사기 출력 참조** — 최초 동기화 2026-08-29 |
-| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) · 2026-12-15 `SF-Study-Board.html` 라이브 = HEAD(로그인 화면 확인, 허브 연결 없음) · 실기기 확인 대기(대은) |
+| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) · 2026-12-15 `SF-Study-Board.html` v0.1 라이브(로그인 화면 확인, 허브 연결 없음) · **v0.2(문서 보드)는 로컬 커밋만, 미배포** |
 | Firebase | **자동검사 밖** — `state.py`·`verify.js`(`memStore`)는 못 본다. 콘솔 대조·실기기로만 | 아래 「Firebase — 실제로 확인한 것」 |
 
 「git이 사실」은 **코드에 한해서**다.
@@ -46,7 +46,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 | 포털 | `index.html` | — |
 | Voca | `SF_Word_Test_47.html` (롤백본 46) | `TOOL_URL.voca` — 검사기가 대조 (작업대장 SFP-034~044) |
 | Structure | `SF-Structure-Trainer.html` | `TOOL_URL.structure` — 검사기가 대조 |
-| Study Board(교사용) | `SF-Study-Board.html` | 라이브에만 있음, 허브 연결 전 — 검사기 대조는 허브 연결 때 [#SFP-045-3·5] |
+| Study Board(교사용) | `SF-Study-Board.html` (화면 정본 — SF-교재 `src`는 기록) | 허브 연결 전, 라이브 = v0.1 · 저장소 = v0.2 — 검사기 대조는 허브 연결 때 [#SFP-045-3·6·7] |
 
 `21` = 20 + 「초등 영단어 5-6학년」 소스(1~5강). `verify.js`는 여전히 19↔20 대조(21로 돌리면 책 수 관련 4건만 FAIL — 예상값).
 `22` = 21 + 초등 영단어 6~10강·3강 보충(총 119단어) + 초등 영단어 「오답 다시 풀기」(이번 달 `results/{학생}` 기록 읽기 전용) [#SFP-018-1]
@@ -87,7 +87,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 
 ## 작업
 
-**Active (≤1): SFP-045 SF Study Board(교사용) 포털 편입 — 파일만 배포 끝(2026-12-15, 허브 연결 없음) → 다음 = 대은 실기기 확인(가짜 학생으로) → (승인) 허브 연결 + `state.py` 검사 추가 [#SFP-045-1~5]**
+**Active (≤1): SFP-045 SF Study Board(교사용) 포털 편입 — 화면 v0.2(세 카드 문서 보드, 대은 요청) 시험 통과·로컬 커밋(2026-12-16) → 다음 = (승인) 파일 배포 → 대은 실기기 확인(가짜 학생, 아이패드 Safari 포함) → (승인) 허브 연결 + `state.py` 검사 추가 · 인계서 v1.2는 v3 범위 결정 뒤 [#SFP-045-1~7]**
 작업 위치 = `main`. 운영 Firebase 읽기·쓰기와 포털 전환은 대은 승인 뒤에만.
 
 | 상태 | 항목 |
@@ -119,6 +119,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 | AL | 은퇴한 구 Structure 앱의 2021년 3월 모의 16세트(122문장)를 포털 Structure로 옮길지 — 급하지 않음 [#SFP-043-18] | 대은 |
 | AM | SFP-043 마무리 — 콘솔에서 테스트 학생 기록 삭제(종이시험 46은 2026-12-14 출시·실기기 확인 완료) [#SFP-043-20] | 대은 |
 | AJ | Voca 3000 끊긴 듯한 뜻 82곳 — 교재 원본 대조 뒤 별도(출시 차단 아님). 뜻 오류 196곳 수정본이 라이브(46부터). 그중 61은 대은 훑어보기 아직(작업대장 SFP-043) [#SFP-043-16] | 대은 |
+| AN | Study Board 규칙의 `study_board/reading` — v0.2 화면은 쓰지 않음(학생 삭제 때 v0.1 기록 지우기만). 뺄지는 v0.1 기록 정리 뒤 [#SFP-045-4·7] | 대은 |
 | AB | SFP-043 범위 밖 후속 — Structure 관리자 인증 · 모의고사 문장형의 종이시험 연결 · 웹 오답을 종이 추적에 합치기 | 대기 |
 
 ## 확정된 방향 — 착수 전
@@ -140,6 +141,7 @@ Phase I/II `DATA.passages` = **17** · Phase III = **18**(+38번, 41-42는 41로
 | `SFP-043_종이시험모드_구현계획_v0.1.md` | 종이시험 모드(46·47) 작업할 때 — **기준 문서** |
 | `SFP-043_Firebase규칙_원문과경로조사_v0.2.md` | Firebase 규칙·경로를 만질 때. 앱 4개의 쓰기 경로·임시 규칙·시험기 실행법 포함 |
 | `SFP-045_StudyBoard_기술인계_v1.1.md` · `…_가짜저장소_v0.2.js` · `…_Firebase저장소_v0.1.js` | Study Board 저장·로그인·포털 반영을 할 때 |
+| 시험: `SF-교재/_제작도구/StudyBoard/_검증/test_sb.js`(가짜 저장소) · `_proto/sfp043-emulator/test/studydoc.js`(에뮬레이터) | Study Board 화면을 고칠 때 — 실행법은 작업대장 SFP-045 화면 v0.2 |
 | `SFP-013_인계파일_v1_3.md` · `SFP-012_소급인계_…md` | 8/26 실물 대조 배경 (**계보 종료**, 참조 전용) |
 
 > **기본 진입 범위이지 금지 목록이 아니다.** 어긋날 때·근거가 부족할 때·과거 이유를 볼 때는 원문 검색 가능. 찾은 건 이 표에 추가.
