@@ -104,7 +104,8 @@ th{color:var(--muted);font-weight:500}
 .hcard{border:1px solid #2a4a7a;background:rgba(20,40,80,.35);border-radius:16px;padding:26px 22px;cursor:pointer;color:#e4edf8;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:170px;transition:border-color .15s,box-shadow .15s}
 .hcard:hover,.hcard:focus-visible{border-color:#6fb6ff;box-shadow:0 0 0 1px #6fb6ff,0 0 24px rgba(47,168,255,.25);outline:none}
 .hcard .t{font-family:var(--f-logo);font-size:28px;letter-spacing:.03em;color:#f1f8ff;text-shadow:0 0 8px rgba(47,168,255,.6)}
-.hcard .d{font-size:14px;color:#a9bad2;line-height:1.6}
+.hcard .d{font-size:14px;color:#a9bad2;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+.hcard .nw{white-space:nowrap}
 .hcard:disabled{opacity:.45;cursor:default;box-shadow:none}
 .home .foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .home .hint{font-size:13px;color:#8fa3c0;text-align:center;margin:0}
@@ -547,7 +548,7 @@ return createStudyStore(FC, AUTH_EMULATOR);
    저장과 로그인은 전역 store 하나로만 한다(SFP-045 기술인계 v1.1 §4). 이 파일에는 Firebase 코드·계정·학생 자료를 넣지 않는다(STORE 구역 밖).
    사용 종류: student · memo(card) · board(card) · stroke(장 내용: 글 줄·표시 데이터 + 펜 자국). reading은 v0.1 기록 삭제용으로만 남김.
    글자는 모두 textContent로 넣는다(저장된 글자를 HTML로 넣지 않음). */
-const APP_VER = 'v0.2.1';
+const APP_VER = 'v0.2.2';
 const Q = new URLSearchParams(location.search);
 const EMB = Q.get('embedded') === '1';          // 배치에만 쓴다. 주소 값으로 자료를 보여 주지 않는다.
 const BW = 1600;                                 // 문서 보드 종이의 논리 너비(글자 크기·펜 좌표의 기준)
@@ -795,9 +796,12 @@ function needStudent() {
 }
 
 /* ======================= 첫 화면 ======================= */
+// 카드 설명: 한글은 단어 단위로 줄을 바꾸고(CSS keep-all), 「밑줄·형광펜」의 가운뎃점 앞뒤에서도 끊지 않으며, 끝의 「(…)」는 한 덩어리로 넘긴다
+const noDotBreak = t => t.replace(/·/g, '\u2060·\u2060');
+function descParts(t) { t = noDotBreak(t); const i = t.lastIndexOf(' ('); return i < 0 ? [t] : [t.slice(0, i) + ' ', h('span', { class: 'nw' }, t.slice(i + 1))]; }
 function Home() {
   const cards = ['reading', 'grammar', 'writing'].map(c => h('button', { class: 'hcard', onclick: () => go(c), disabled: !sid, 'data-card': c },
-    h('span', { class: 't' }, CARDS[c].name), h('span', { class: 'd' }, CARDS[c].desc[0], h('br'), CARDS[c].desc[1])));
+    h('span', { class: 't' }, CARDS[c].name), h('span', { class: 'd' }, ...descParts(CARDS[c].desc[0]), h('br'), noDotBreak(CARDS[c].desc[1]))));
   const hint = h('p', { class: 'hint' });
   const paintHint = () => { hint.textContent = !studentsReady ? (ST.online ? '학생 목록을 불러오는 중…' : '인터넷이 끊겨 학생 목록을 기다리는 중입니다. 연결되면 바로 나타납니다.') : !students.length ? '먼저 「학생 관리」에서 학생을 추가하세요.' : '학생을 고르고 카드를 누르세요. 수업이 끝나면 Today\'s memo를 내려받아 Claude에게 주세요.'; cards.forEach(b => b.disabled = !sid); };
   paintHint();
