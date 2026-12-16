@@ -239,7 +239,7 @@ def main():
     if index_html is None:
         r.add(SKIP, "정본 포인터", f"{index_file.name} 없음")
     else:
-        for field, key in (("voca_entry", "voca"), ("structure_entry", "structure")):
+        for field, key in (("voca_entry", "voca"), ("structure_entry", "structure"), ("study_entry", "study")):
             declared = fields.get(field)
             if not declared:
                 continue

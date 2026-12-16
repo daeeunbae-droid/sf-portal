@@ -10,7 +10,8 @@
 index: index.html
 voca_entry: SF_Word_Test_47.html
 structure_entry: SF-Structure-Trainer.html
-must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, SF_Word_Test_46.html, SF_Word_Test_47.html, .nojekyll, _tools/sfp012/verify.js
+study_entry: SF-Study-Board.html
+must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, SF_Word_Test_46.html, SF_Word_Test_47.html, .nojekyll, _tools/sfp012/verify.js, SF-Study-Board.html
 wb_md5.Voca 3000: 781b26120f6edabae9f17e540cc8ad7d
 stale_ignore: STATE.md, CLAUDE.md, README.md
 ```
@@ -24,7 +25,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 |---|---|---|
 | 코드 | `git log` · `state.py` | 검사됨 |
 | 원격 | `python3 _tools/state/state.py --fetch` | **검사기 출력 참조** — 최초 동기화 2026-08-29 |
-| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) · 2026-12-16 `SF-Study-Board.html` v0.2.2(문서 보드 + 보드 이동 단추 + 카드 설명 줄바꿈) 라이브 = HEAD(로그인 화면 확인, 허브 연결 없음) · Study Board 실기기 「잘 됨」(대은 2026-12-16, 항목별 결과는 받지 않음) |
+| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) · 2026-12-16 `SF-Study-Board.html` v0.2.2(문서 보드 + 보드 이동 단추 + 카드 설명 줄바꿈) 라이브(로그인 화면 확인) · Study Board 실기기 「잘 됨」(대은 2026-12-16, 항목별 결과는 받지 않음) · **허브 연결(`index.html` 카드 + `TOOL_URL.study`)은 로컬 커밋만, 미배포** |
 | Firebase | **자동검사 밖** — `state.py`·`verify.js`(`memStore`)는 못 본다. 콘솔 대조·실기기로만 | 아래 「Firebase — 실제로 확인한 것」 |
 
 「git이 사실」은 **코드에 한해서**다.
@@ -46,7 +47,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 | 포털 | `index.html` | — |
 | Voca | `SF_Word_Test_47.html` (롤백본 46) | `TOOL_URL.voca` — 검사기가 대조 (작업대장 SFP-034~044) |
 | Structure | `SF-Structure-Trainer.html` | `TOOL_URL.structure` — 검사기가 대조 |
-| Study Board(교사용) | `SF-Study-Board.html` (화면 정본 — SF-교재 `src`는 기록) | 허브 연결 전, 라이브 = v0.2.2 — 검사기 대조는 허브 연결 때 [#SFP-045-3·6·7] |
+| Study Board(교사용) | `SF-Study-Board.html` (화면 정본 — SF-교재 `src`는 기록) | `TOOL_URL.study` — 검사기가 대조(`study_entry`·`must_exist`) · 라이브 = v0.2.2 [#SFP-045-3·6·7] |
 
 `21` = 20 + 「초등 영단어 5-6학년」 소스(1~5강). `verify.js`는 여전히 19↔20 대조(21로 돌리면 책 수 관련 4건만 FAIL — 예상값).
 `22` = 21 + 초등 영단어 6~10강·3강 보충(총 119단어) + 초등 영단어 「오답 다시 풀기」(이번 달 `results/{학생}` 기록 읽기 전용) [#SFP-018-1]
@@ -87,7 +88,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 
 ## 작업
 
-**Active (≤1): SFP-045 SF Study Board(교사용) 포털 편입 — 화면 v0.2.2(세 카드 문서 보드 + 위쪽 막대 보드 이동 단추 + 카드 설명 줄바꿈) 파일 배포 끝 · 실기기 「잘 됨」(대은, 2026-12-16) → 다음 = (승인) 허브 연결(`TOOL_URL.study`·관리자 허브 카드) + `state.py` 검사 추가 → (승인) 허브 연결 + `state.py` 검사 추가 · 인계서 v1.2는 v3 범위 결정 뒤 [#SFP-045-1~7]**
+**Active (≤1): SFP-045 SF Study Board(교사용) 포털 편입 — 화면 v0.2.2(세 카드 문서 보드 + 위쪽 막대 보드 이동 단추 + 카드 설명 줄바꿈) 파일 배포 끝 · 실기기 「잘 됨」(대은, 2026-12-16) · 허브 연결(관리자 허브 카드 + `TOOL_URL.study` + `state.py` 검사) 시험 통과·로컬 커밋 → 다음 = (승인) 배포 → 라이브 허브에서 카드 확인(대은) → SFP-045 닫기 · 인계서 v1.2는 v3 범위 결정 뒤 [#SFP-045-1~7]**
 작업 위치 = `main`. 운영 Firebase 읽기·쓰기와 포털 전환은 대은 승인 뒤에만.
 
 | 상태 | 항목 |

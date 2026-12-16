@@ -438,6 +438,19 @@ input[type=text]::placeholder{color:rgba(26,21,16,0.32);}
       <div class="tc-desc">학생별 구문 훈련 기록을 확인해요. (Structure 앱에 관리자 화면이 준비되면 바로 연결돼요.)</div>
     </a>
 
+    <!-- Study Board [SFP-045] -->
+    <a class="tool-card" onclick="openAdminTool('study')">
+      <span class="tc-arrow">→</span>
+      <div class="tc-head">
+        <div class="tc-icon"><i class="ti ti-chalkboard"></i></div>
+        <div>
+          <div class="tc-step">수업 보드</div>
+          <div class="tc-title">Study Board</div>
+        </div>
+      </div>
+      <div class="tc-desc">Reading·Grammar·Writing 보드에 수업 내용을 쓰고, 다음 시간에 확인할 것을 메모해요.</div>
+    </a>
+
     <div class="foot-tag">
       <span class="brand-mark">SF<span> English</span></span><br>
       Skeleton &amp; Flesh Learning System
@@ -503,7 +516,8 @@ const S = { name:'', profile:null, inAdmin:false };
 // 같은 사이트에 함께 올릴 경우 상대경로로, 별도 배포면 절대 URL로.
 const TOOL_URL = {
   voca:      'SF_Word_Test_47.html',       // 예: /voca  또는  https://sf-voca.netlify.app
-  structure: 'SF-Structure-Trainer.html'     // 예: /structure 또는 배포 URL
+  structure: 'SF-Structure-Trainer.html',    // 예: /structure 또는 배포 URL
+  study:     'SF-Study-Board.html'           // 교사용 Study Board — 교사 로그인을 그대로 쓴다 [SFP-045]
 };
 
 // ── 로그인 ──
@@ -605,6 +619,7 @@ function exitAdminHub(){
 // 허브에서 관리 앱 열기 (Voca/Structure 공용)
 // Voca: ?admin=ok — 들어갈 수 있는지는 주소가 아니라 교사 로그인이 정한다 [SFP-043]
 // Structure: ?admin=1 (해당 앱이 자체 처리; 관리자 화면 없으면 그쪽에서 안내)
+// Study Board: ?admin=1 — 들어갈 수 있는지는 교사 로그인이 정한다(embedded=1이면 닫기 단추를 숨김) [SFP-045]
 function openAdminTool(key){
   const base = TOOL_URL[key];
   if(!base){ return; }
