@@ -25,7 +25,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 |---|---|---|
 | 코드 | `git log` · `state.py` | 검사됨 |
 | 원격 | `python3 _tools/state/state.py --fetch` | **검사기 출력 참조** — 최초 동기화 2026-08-29 |
-| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) · 2026-12-16 `SF-Study-Board.html` v0.2.2(문서 보드 + 보드 이동 단추 + 카드 설명 줄바꿈) 라이브(로그인 화면 확인) · Study Board 실기기 「잘 됨」(대은 2026-12-16, 항목별 결과는 받지 않음) · 2026-12-16 허브 연결 라이브: `index.html` = HEAD(관리자 허브 Study Board 카드, 로그인 전 안 보임, 아이콘 그려짐) · 라이브 허브에서 교사 로그인 → 카드로 열기 「잘 열림」(대은 2026-12-16) · 2026-12-16 `SF_Word_Test_48.html`(리딩튜터 단어장 전체) 라이브 = HEAD · 같은 날 포털 Voca 연결 47→48(대은 「48로 가자」) · 포털 경유 48 실기기 확인 대기(대은) |
+| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) · 2026-12-16 `SF-Study-Board.html` v0.2.2(문서 보드 + 보드 이동 단추 + 카드 설명 줄바꿈) 라이브(로그인 화면 확인) · Study Board 실기기 「잘 됨」(대은 2026-12-16, 항목별 결과는 받지 않음) · 2026-12-16 허브 연결 라이브: `index.html` = HEAD(관리자 허브 Study Board 카드, 로그인 전 안 보임, 아이콘 그려짐) · 라이브 허브에서 교사 로그인 → 카드로 열기 「잘 열림」(대은 2026-12-16) · 2026-12-16 `SF_Word_Test_48.html`(리딩튜터 단어장 전체) 라이브 = HEAD · 같은 날 포털 Voca 연결 47→48(대은 「48로 가자」), 라이브 `index.html` = HEAD · 포털 경유 48 실기기 「잘 됨」(대은 2026-12-16, 항목별 결과는 받지 않음) |
 | Firebase | **자동검사 밖** — `state.py`·`verify.js`(`memStore`)는 못 본다. 콘솔 대조·실기기로만 | 아래 「Firebase — 실제로 확인한 것」 |
 
 「git이 사실」은 **코드에 한해서**다.
@@ -89,7 +89,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 
 ## 작업
 
-**Active (≤1): SFP-046 리딩튜터 단어장 전체 → Voca 48** — 포털 연결 47→48 끝, **포털 경유 실기기 확인 대기(대은)** → 확인되면 닫음. 문제 시 `TOOL_URL.voca`를 47로
+**Active (≤1): 없음 — 대은 다음 지시 대기.** SFP-046(리딩튜터 단어장 전체 → Voca 48)은 2026-12-16 닫음(포털 전환·실기기 확인 끝). 가장 가까운 후속 = 미결 AQ·AO(대은 결정이 먼저)
 작업 위치 = `main`. 운영 Firebase 읽기·쓰기와 포털 전환은 대은 승인 뒤에만.
 
 | 상태 | 항목 |
