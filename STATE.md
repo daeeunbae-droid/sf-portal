@@ -24,7 +24,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 |---|---|---|
 | 코드 | `git log` · `state.py` | 검사됨 |
 | 원격 | `python3 _tools/state/state.py --fetch` | **검사기 출력 참조** — 최초 동기화 2026-08-29 |
-| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) · 2026-12-16 `SF-Study-Board.html` v0.2.2(문서 보드 + 보드 이동 단추 + 카드 설명 줄바꿈) 라이브 = HEAD(로그인 화면 확인, 허브 연결 없음) · Study Board 실기기 확인 대기(대은) |
+| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) · 2026-12-16 `SF-Study-Board.html` v0.2.2(문서 보드 + 보드 이동 단추 + 카드 설명 줄바꿈) 라이브 = HEAD(로그인 화면 확인, 허브 연결 없음) · Study Board 실기기 「잘 됨」(대은 2026-12-16, 항목별 결과는 받지 않음) |
 | Firebase | **자동검사 밖** — `state.py`·`verify.js`(`memStore`)는 못 본다. 콘솔 대조·실기기로만 | 아래 「Firebase — 실제로 확인한 것」 |
 
 「git이 사실」은 **코드에 한해서**다.
@@ -87,7 +87,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 
 ## 작업
 
-**Active (≤1): SFP-045 SF Study Board(교사용) 포털 편입 — 화면 v0.2.2(세 카드 문서 보드 + 위쪽 막대 보드 이동 단추 + 카드 설명 줄바꿈) 파일 배포 끝(2026-12-16, 허브 연결 없음) → 다음 = 대은 실기기 확인(가짜 학생, 아이패드 Safari 포함) → (승인) 허브 연결 + `state.py` 검사 추가 · 인계서 v1.2는 v3 범위 결정 뒤 [#SFP-045-1~7]**
+**Active (≤1): SFP-045 SF Study Board(교사용) 포털 편입 — 화면 v0.2.2(세 카드 문서 보드 + 위쪽 막대 보드 이동 단추 + 카드 설명 줄바꿈) 파일 배포 끝 · 실기기 「잘 됨」(대은, 2026-12-16) → 다음 = (승인) 허브 연결(`TOOL_URL.study`·관리자 허브 카드) + `state.py` 검사 추가 → (승인) 허브 연결 + `state.py` 검사 추가 · 인계서 v1.2는 v3 범위 결정 뒤 [#SFP-045-1~7]**
 작업 위치 = `main`. 운영 Firebase 읽기·쓰기와 포털 전환은 대은 승인 뒤에만.
 
 | 상태 | 항목 |
