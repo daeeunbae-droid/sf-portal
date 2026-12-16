@@ -123,6 +123,8 @@ th{color:var(--muted);font-weight:500}
 .top .btn{background:transparent;color:#dbe6f5;border-color:#2a4a7a;padding:5px 11px;font-size:13px}
 .top .btn[aria-pressed="true"]{background:#dbe6f5;color:var(--night);border-color:#dbe6f5}
 .top .sp{flex:1}
+.top .cardnav{display:flex;gap:4px}
+.top .cardnav .btn{min-width:78px}
 .page{max-width:1440px;margin:0 auto;padding:16px 16px 70px;display:flex;flex-direction:column;gap:14px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
 .tabs button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 16px;cursor:pointer;font-size:14px}
@@ -545,7 +547,7 @@ return createStudyStore(FC, AUTH_EMULATOR);
    저장과 로그인은 전역 store 하나로만 한다(SFP-045 기술인계 v1.1 §4). 이 파일에는 Firebase 코드·계정·학생 자료를 넣지 않는다(STORE 구역 밖).
    사용 종류: student · memo(card) · board(card) · stroke(장 내용: 글 줄·표시 데이터 + 펜 자국). reading은 v0.1 기록 삭제용으로만 남김.
    글자는 모두 textContent로 넣는다(저장된 글자를 HTML로 넣지 않음). */
-const APP_VER = 'v0.2';
+const APP_VER = 'v0.2.1';
 const Q = new URLSearchParams(location.search);
 const EMB = Q.get('embedded') === '1';          // 배치에만 쓴다. 주소 값으로 자료를 보여 주지 않는다.
 const BW = 1600;                                 // 문서 보드 종이의 논리 너비(글자 크기·펜 좌표의 기준)
@@ -751,7 +753,7 @@ function fillStuSelect(sel) {
   sel.replaceChildren(...(studentsReady ? (students.length ? students.map(s => h('option', { value: s.id, selected: s.id === sid }, s.name)) : [h('option', { value: '' }, '학생 없음')]) : [h('option', { value: '' }, '불러오는 중…')]));
   sel.disabled = !students.length;
 }
-function onStudents() { for (const s of [...stuSelects]) fillStuSelect(s); if (view && view.onStudents) view.onStudents(); }
+function onStudents() { for (const s of [...stuSelects]) fillStuSelect(s); for (const b of document.querySelectorAll('.top [data-go]')) b.disabled = !sid; if (view && view.onStudents) view.onStudents(); }
 
 /* ---------- 읽는 범위: 지금 화면에 필요한 종류만 watch ---------- */
 function unwatchAll() { for (const u of unsubs) { try { u(); } catch (e) { } } unsubs = []; data = {}; ready = {}; }
@@ -776,9 +778,12 @@ function render() {
   document.title = 'SF Study Board' + (screen !== 'home' && CARDS[screen] ? ' · ' + CARDS[screen].name : screen === 'today' ? " · Today's memo" : '');
 }
 function topBar(title) {
+  const onCard = !!CARDS[screen];   // 보드 화면이면 지금 보드가 눌린 단추로 보이므로 이름표는 생략
   return h('header', { class: 'top' },
     h('button', { class: 'logo', onclick: () => go('home'), title: '첫 화면으로' }, 'SF Study Board'),
-    title ? h('span', { class: 'where' }, title) : null,
+    title && !onCard ? h('span', { class: 'where' }, title) : null,
+    h('nav', { class: 'cardnav', 'aria-label': '보드 바꾸기' }, ['reading', 'grammar', 'writing'].map(c =>
+      h('button', { class: 'btn', 'data-go': c, 'aria-pressed': String(screen === c), disabled: !sid, onclick: () => { if (screen !== c) go(c); } }, CARDS[c].name))),
     h('span', { class: 'sp' }),
     stuSelect(),
     h('button', { class: 'btn', onclick: () => go('today'), 'aria-pressed': String(screen === 'today') }, "Today's memo"),
