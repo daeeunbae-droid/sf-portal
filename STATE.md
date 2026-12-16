@@ -4,14 +4,14 @@
 > **덮어쓴다** — 이유는 결정로그, 사건은 작업대장. **4KB는 경보선**(넘으면 사실을 빼지 말고 구조를 다시 본다).
 > **공개 저장소다** — 민감 항목은 제목만, 상세는 비공개 문서.
 
-**갱신** 2026-12-16 (SFP-045) · **기준선** 2026-08-26 코드 실물 대조 = `검증됨` (그때 Firebase는 대상 밖 — 지금 상태는 아래 표)
+**갱신** 2026-12-16 (SFP-046) · **기준선** 2026-08-26 코드 실물 대조 = `검증됨` (그때 Firebase는 대상 밖 — 지금 상태는 아래 표)
 
 ```state-check
 index: index.html
 voca_entry: SF_Word_Test_47.html
 structure_entry: SF-Structure-Trainer.html
 study_entry: SF-Study-Board.html
-must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, SF_Word_Test_46.html, SF_Word_Test_47.html, .nojekyll, _tools/sfp012/verify.js, SF-Study-Board.html
+must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, SF_Word_Test_46.html, SF_Word_Test_47.html, SF_Word_Test_48.html, .nojekyll, _tools/sfp012/verify.js, SF-Study-Board.html
 wb_md5.Voca 3000: 781b26120f6edabae9f17e540cc8ad7d
 stale_ignore: STATE.md, CLAUDE.md, README.md
 ```
@@ -76,6 +76,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 `45` = 44 + 모의고사 단어 회차 → 번호 선택 · 26년 10월 고1 21~24번 56단어 [#SFP-042-1·2]
 `46` = 45 + 종이시험(교사 로그인) · 뜻 오류 196곳 수정 [#SFP-043]
 `47` = 46 + 종이시험 시험지 기기 간 보관 · 인쇄 · 출제 방향 [#SFP-044-1~4] — **라이브 정본**(2026-12-14 전환)
+`48` = 47 + 리딩튜터 = 부록 단어장 전체 40단원 716단어(+ 01-1 끝 예전 3단어) [#SFP-046-1~3] — **로컬 커밋만, 라이브·전환 대기**
 `46` = **롤백 스위치**(`TOOL_URL.voca` 한 줄) — 지우지 않는다 [#SFP-012-6]. `20`~`45`도 지우지 않는다.
 `15_2 / 16 / 17 / 19` = 무참조 구버전. **19는 지우지 않는다**(`verify.js`의 정답지). `18`은 결번.
 
@@ -88,7 +89,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 
 ## 작업
 
-**Active (≤1): 없음 — 대은 다음 지시 대기.** SFP-045(Study Board 포털 편입)는 2026-12-16 닫음(허브 연결·실기기 확인 끝). 가장 가까운 후속 = 미결 AO(대은 결정이 먼저)
+**Active (≤1): SFP-046 리딩튜터 단어장 전체 → Voca 48** — 로컬 커밋, **push(48 라이브에 올리기) 승인 대기** → 실기기 → `TOOL_URL.voca` 47→48 승인
 작업 위치 = `main`. 운영 Firebase 읽기·쓰기와 포털 전환은 대은 승인 뒤에만.
 
 | 상태 | 항목 |
@@ -111,17 +112,18 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 | I | `state.py`가 Windows 기본 콘솔(cp949)에서 `✓` 출력 중 `UnicodeEncodeError`로 죽는다 — 지금은 `PYTHONIOENCODING=utf-8`로 우회 | 대기 |
 | N | STATE 구조 재검토 — 4KB 경보선 초과(약 5.6KB) | 대기 |
 | R | 3월 데이터 문장 일부가 문제지 그대로(29 어법 오답형 등) — 9월은 정답·고친 문장으로 넣음 [#SFP-028-2]. 3월 재검토 | 대은 |
-| V | 익히기 보기 클릭 — `pickMC` onclick이 `'`를 이스케이프하지 않음 → 아포스트로피 단어(`on one's own` 등 15개, Voca 3000·단추)는 그 보기를 눌러도 반응 없을 수 있음. 작업대장 SFP-037 | 대기 |
+| V | 익히기 보기 클릭 — `pickMC` onclick이 `'`를 이스케이프하지 않음 → 아포스트로피 단어(`on one's own` 등 15개, Voca 3000·단추 · 48부터 리딩튜터 `one's own` 1개)는 그 보기를 눌러도 반응 없을 수 있음. 작업대장 SFP-037 | 대기 |
 | W | 초등 영단어 쪽 확인 — split·metro·bay 쪽의 진짜 강, 28강 빠진 쪽(p224) 사진, 쪽 번호 추정으로 넣은 cease 쪽(29강)·reap 쪽(30강) 맞는지. 작업대장 SFP-039 | 대은 |
 | F | 관리자 화면 Phase III 표시 — **실데이터·실기기 확인** [#SFP-016-1] (jsdom 목업만 통과) | 대은 |
 | AA | 학생 로그인·학생 ID 체계(SFP-043 범위 밖) — 상세는 비공개 계획서 | 대은 |
-| AC | Voca 뜻쓰기 채점 — 뜻이 여러 개인 단어에서 「1개만 써도 됩니다」일 때 뜻을 전부 쓰면 오답 처리됨 | 대은 |
+| AC | Voca 뜻쓰기 채점 — 뜻이 여러 개인 단어에서 「1개만 써도 됩니다」일 때 뜻을 전부 쓰면 오답 처리됨 · 뜻에 `[ ]`가 든 단어(리딩튜터 21·기존 13)는 「전달하다」(배달[전달]하다) 같은 답도 오답 [#SFP-046] | 대은 |
 | AD | 구 앱 3개 은퇴 완료(안내 페이지로 교체) — 남은 것: 다른 호스팅의 옛 사본 2곳 삭제(출시 차단 아님). 상세는 작업대장 [#SFP-043-18] | 대은 |
 | AL | 은퇴한 구 Structure 앱의 2021년 3월 모의 16세트(122문장)를 포털 Structure로 옮길지 — 급하지 않음 [#SFP-043-18] | 대은 |
 | AM | SFP-043 마무리 — 콘솔에서 테스트 학생 기록 삭제(종이시험 46은 2026-12-14 출시·실기기 확인 완료) [#SFP-043-20] | 대은 |
 | AJ | Voca 3000 끊긴 듯한 뜻 82곳 — 교재 원본 대조 뒤 별도(출시 차단 아님). 뜻 오류 196곳 수정본이 라이브(46부터). 그중 61은 대은 훑어보기 아직(작업대장 SFP-043) [#SFP-043-16] | 대은 |
 | AO | Study Board v3 기록 가져오기 범위(인계서 7장) + 컨트롤타워 결정(D4·D5 승인, D6 코드 검수, v3 단어장) → 그 뒤 인계서 v1.2(v0.2 저장 형식 포함) [#SFP-045-6·7] | 대은 |
 | AP | Study Board 남은 확인·소견 — 실기기는 「잘 됨」만 받아 아이패드 Safari·한글 입력기는 따로 확인 안 됨 · 좁은 화면 메모판 글자 약 14px · 긴 장에서 도구 막대가 스크롤로 사라짐(크게 보기는 고정) · 768에서 위쪽 막대 두 줄 · 가짜 학생 삭제 표시는 콘솔에서 지울 것 | 대은 |
+| AQ | 리딩튜터 48 남은 것 — 확인표 csv 훑어보기(사진에서 옮김) · 영어에 괄호 든 2단어 `heat (up)`·`be covered in[with]`은 웹 철자 문제에서 괄호까지 쳐야 정답(책 표기 유지 중) · 소스 카드 설명 「Section별 Voca Box 단어 · 뜻 테스트」가 단어장 전체와 안 맞음(학생 문구) [#SFP-046] | 대은 |
 | AN | Study Board 규칙의 `study_board/reading` — v0.2 화면은 쓰지 않음(학생 삭제 때 v0.1 기록 지우기만). 뺄지는 v0.1 기록 정리 뒤 [#SFP-045-4·7] | 대은 |
 | AB | SFP-043 범위 밖 후속 — Structure 관리자 인증 · 모의고사 문장형의 종이시험 연결 · 웹 오답을 종이 추적에 합치기 | 대기 |
 
@@ -144,6 +146,7 @@ Phase I/II `DATA.passages` = **17** · Phase III = **18**(+38번, 41-42는 41로
 | `SFP-043_종이시험모드_구현계획_v0.1.md` | 종이시험 모드(46·47) 작업할 때 — **기준 문서** |
 | `SFP-043_Firebase규칙_원문과경로조사_v0.2.md` | Firebase 규칙·경로를 만질 때. 앱 4개의 쓰기 경로·임시 규칙·시험기 실행법 포함 |
 | `SFP-045_StudyBoard_기술인계_v1.1.md` · `…_가짜저장소_v0.2.js` · `…_Firebase저장소_v0.1.js` | Study Board 저장·로그인·포털 반영을 할 때 |
+| `SF-교재/_제작도구/data/리딩튜터_단어장_포털반영요청_v0.1.md`(+ 포털용·전체 JSON·확인표 csv) · 시험 `_proto/sfp043-emulator/test/rt48.js`(47 기록 → 48 대조) | 리딩튜터 단어를 고치거나 다시 넣을 때 |
 | 시험: `SF-교재/_제작도구/StudyBoard/_검증/test_sb.js`(가짜 저장소) · `_proto/sfp043-emulator/test/studydoc.js`(에뮬레이터) | Study Board 화면을 고칠 때 — 실행법은 작업대장 SFP-045 화면 v0.2 |
 | `SFP-013_인계파일_v1_3.md` · `SFP-012_소급인계_…md` | 8/26 실물 대조 배경 (**계보 종료**, 참조 전용) |
 
