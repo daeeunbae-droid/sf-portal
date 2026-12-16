@@ -24,7 +24,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 |---|---|---|
 | 코드 | `git log` · `state.py` | 검사됨 |
 | 원격 | `python3 _tools/state/state.py --fetch` | **검사기 출력 참조** — 최초 동기화 2026-08-29 |
-| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) · 2026-12-16 `SF-Study-Board.html` v0.2.1(문서 보드 + 보드 이동 단추) 라이브 = HEAD(로그인 화면 확인, 허브 연결 없음) · Study Board 실기기 확인 대기(대은) |
+| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) · 2026-12-16 `SF-Study-Board.html` v0.2.1(문서 보드 + 보드 이동 단추) 라이브(로그인 화면 확인, 허브 연결 없음) · **v0.2.2(첫 화면 카드 설명 줄바꿈)는 로컬 커밋만, 미배포** · Study Board 실기기 확인 대기(대은) |
 | Firebase | **자동검사 밖** — `state.py`·`verify.js`(`memStore`)는 못 본다. 콘솔 대조·실기기로만 | 아래 「Firebase — 실제로 확인한 것」 |
 
 「git이 사실」은 **코드에 한해서**다.
@@ -46,7 +46,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 | 포털 | `index.html` | — |
 | Voca | `SF_Word_Test_47.html` (롤백본 46) | `TOOL_URL.voca` — 검사기가 대조 (작업대장 SFP-034~044) |
 | Structure | `SF-Structure-Trainer.html` | `TOOL_URL.structure` — 검사기가 대조 |
-| Study Board(교사용) | `SF-Study-Board.html` (화면 정본 — SF-교재 `src`는 기록) | 허브 연결 전, 라이브 = v0.2.1 — 검사기 대조는 허브 연결 때 [#SFP-045-3·6·7] |
+| Study Board(교사용) | `SF-Study-Board.html` (화면 정본 — SF-교재 `src`는 기록) | 허브 연결 전, 라이브 = v0.2.1 · 저장소 = v0.2.2 — 검사기 대조는 허브 연결 때 [#SFP-045-3·6·7] |
 
 `21` = 20 + 「초등 영단어 5-6학년」 소스(1~5강). `verify.js`는 여전히 19↔20 대조(21로 돌리면 책 수 관련 4건만 FAIL — 예상값).
 `22` = 21 + 초등 영단어 6~10강·3강 보충(총 119단어) + 초등 영단어 「오답 다시 풀기」(이번 달 `results/{학생}` 기록 읽기 전용) [#SFP-018-1]
@@ -87,7 +87,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 
 ## 작업
 
-**Active (≤1): SFP-045 SF Study Board(교사용) 포털 편입 — 화면 v0.2.1(세 카드 문서 보드 + 위쪽 막대 보드 이동 단추) 파일 배포 끝(2026-12-16, 허브 연결 없음) → 다음 = 대은 실기기 확인(가짜 학생, 아이패드 Safari 포함) → (승인) 허브 연결 + `state.py` 검사 추가 · 인계서 v1.2는 v3 범위 결정 뒤 [#SFP-045-1~7]**
+**Active (≤1): SFP-045 SF Study Board(교사용) 포털 편입 — 화면 v0.2.1(세 카드 문서 보드 + 위쪽 막대 보드 이동 단추) 배포 끝 · v0.2.2(첫 화면 카드 설명 줄바꿈, 대은 요청) 로컬 커밋(2026-12-16) → 다음 = (승인) 파일 배포 → 대은 실기기 확인(가짜 학생, 아이패드 Safari 포함) → (승인) 허브 연결 + `state.py` 검사 추가 · 인계서 v1.2는 v3 범위 결정 뒤 [#SFP-045-1~7]**
 작업 위치 = `main`. 운영 Firebase 읽기·쓰기와 포털 전환은 대은 승인 뒤에만.
 
 | 상태 | 항목 |
