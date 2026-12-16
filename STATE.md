@@ -8,7 +8,7 @@
 
 ```state-check
 index: index.html
-voca_entry: SF_Word_Test_47.html
+voca_entry: SF_Word_Test_48.html
 structure_entry: SF-Structure-Trainer.html
 study_entry: SF-Study-Board.html
 must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, SF_Word_Test_46.html, SF_Word_Test_47.html, SF_Word_Test_48.html, .nojekyll, _tools/sfp012/verify.js, SF-Study-Board.html
@@ -25,7 +25,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 |---|---|---|
 | 코드 | `git log` · `state.py` | 검사됨 |
 | 원격 | `python3 _tools/state/state.py --fetch` | **검사기 출력 참조** — 최초 동기화 2026-08-29 |
-| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) · 2026-12-16 `SF-Study-Board.html` v0.2.2(문서 보드 + 보드 이동 단추 + 카드 설명 줄바꿈) 라이브(로그인 화면 확인) · Study Board 실기기 「잘 됨」(대은 2026-12-16, 항목별 결과는 받지 않음) · 2026-12-16 허브 연결 라이브: `index.html` = HEAD(관리자 허브 Study Board 카드, 로그인 전 안 보임, 아이콘 그려짐) · 라이브 허브에서 교사 로그인 → 카드로 열기 「잘 열림」(대은 2026-12-16) · 2026-12-16 `SF_Word_Test_48.html`(리딩튜터 단어장 전체) 라이브 = HEAD, 포털 Voca 연결은 아직 47 · 48 실기기 확인 대기(대은) |
+| 배포(Pages) | 라이브 URL 실제 접속 | 2026-12-14 확인 — `index.html`(교사 로그인, Voca 연결 47)·`SF_Word_Test_47.html`·`SF-Structure-Trainer.html` md5 HEAD 일치 · 47 시험지 보관·기기 간 보기·채점 · 종이 출력 실기기 OK(대은) · Structure는 실기기 확인 대기(대은) · 2026-12-16 `SF-Study-Board.html` v0.2.2(문서 보드 + 보드 이동 단추 + 카드 설명 줄바꿈) 라이브(로그인 화면 확인) · Study Board 실기기 「잘 됨」(대은 2026-12-16, 항목별 결과는 받지 않음) · 2026-12-16 허브 연결 라이브: `index.html` = HEAD(관리자 허브 Study Board 카드, 로그인 전 안 보임, 아이콘 그려짐) · 라이브 허브에서 교사 로그인 → 카드로 열기 「잘 열림」(대은 2026-12-16) · 2026-12-16 `SF_Word_Test_48.html`(리딩튜터 단어장 전체) 라이브 = HEAD · 같은 날 포털 Voca 연결 47→48(대은 「48로 가자」) · 포털 경유 48 실기기 확인 대기(대은) |
 | Firebase | **자동검사 밖** — `state.py`·`verify.js`(`memStore`)는 못 본다. 콘솔 대조·실기기로만 | 아래 「Firebase — 실제로 확인한 것」 |
 
 「git이 사실」은 **코드에 한해서**다.
@@ -45,7 +45,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 | 무엇 | 파일 | 근거 |
 |---|---|---|
 | 포털 | `index.html` | — |
-| Voca | `SF_Word_Test_47.html` (롤백본 46) | `TOOL_URL.voca` — 검사기가 대조 (작업대장 SFP-034~044) |
+| Voca | `SF_Word_Test_48.html` (롤백본 47) | `TOOL_URL.voca` — 검사기가 대조 (작업대장 SFP-034~046) |
 | Structure | `SF-Structure-Trainer.html` | `TOOL_URL.structure` — 검사기가 대조 |
 | Study Board(교사용) | `SF-Study-Board.html` (화면 정본 — SF-교재 `src`는 기록) | `TOOL_URL.study` — 검사기가 대조(`study_entry`·`must_exist`) · 라이브 = v0.2.2 [#SFP-045-3·6·7] |
 
@@ -75,9 +75,9 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 `44` = 43 + 소스 「리딩튜터」(단어·뜻, 지문 문장 없음) Section 01-1~01-4·02-1 70단어 [#SFP-041-1~3]
 `45` = 44 + 모의고사 단어 회차 → 번호 선택 · 26년 10월 고1 21~24번 56단어 [#SFP-042-1·2]
 `46` = 45 + 종이시험(교사 로그인) · 뜻 오류 196곳 수정 [#SFP-043]
-`47` = 46 + 종이시험 시험지 기기 간 보관 · 인쇄 · 출제 방향 [#SFP-044-1~4] — **라이브 정본**(2026-12-14 전환)
-`48` = 47 + 리딩튜터 = 부록 단어장 전체 40단원 716단어(+ 01-1 끝 예전 3단어) [#SFP-046-1~3] — **라이브에 있음(포털 연결 전), 실기기 확인 대기**
-`46` = **롤백 스위치**(`TOOL_URL.voca` 한 줄) — 지우지 않는다 [#SFP-012-6]. `20`~`45`도 지우지 않는다.
+`47` = 46 + 종이시험 시험지 기기 간 보관 · 인쇄 · 출제 방향 [#SFP-044-1~4] — 2026-12-14~16 라이브 정본
+`48` = 47 + 리딩튜터 = 부록 단어장 전체 40단원 716단어(+ 01-1 끝 예전 3단어) [#SFP-046-1~3] — **라이브 정본**(2026-12-16 전환)
+`47` = **롤백 스위치**(`TOOL_URL.voca` 한 줄) — 지우지 않는다 [#SFP-012-6]. `20`~`46`도 지우지 않는다.
 `15_2 / 16 / 17 / 19` = 무참조 구버전. **19는 지우지 않는다**(`verify.js`의 정답지). `18`은 결번.
 
 ## 불변식
@@ -89,7 +89,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 
 ## 작업
 
-**Active (≤1): SFP-046 리딩튜터 단어장 전체 → Voca 48** — 48 라이브에 올림(포털 연결은 47), **대은 실기기 확인 대기** → `TOOL_URL.voca` 47→48 승인
+**Active (≤1): SFP-046 리딩튜터 단어장 전체 → Voca 48** — 포털 연결 47→48 끝, **포털 경유 실기기 확인 대기(대은)** → 확인되면 닫음. 문제 시 `TOOL_URL.voca`를 47로
 작업 위치 = `main`. 운영 Firebase 읽기·쓰기와 포털 전환은 대은 승인 뒤에만.
 
 | 상태 | 항목 |
