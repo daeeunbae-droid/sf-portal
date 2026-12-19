@@ -8,7 +8,7 @@
 
 ```state-check
 index: index.html
-voca_entry: SF_Word_Test_48.html
+voca_entry: SF_Word_Test_49.html
 structure_entry: SF-Structure-Trainer.html
 study_entry: SF-Study-Board.html
 must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, SF_Word_Test_46.html, SF_Word_Test_47.html, SF_Word_Test_48.html, SF_Word_Test_49.html, .nojekyll, _tools/sfp012/verify.js, SF-Study-Board.html
@@ -45,7 +45,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 | 무엇 | 파일 | 근거 |
 |---|---|---|
 | 포털 | `index.html` | — |
-| Voca | `SF_Word_Test_48.html` (롤백본 47) | `TOOL_URL.voca` — 검사기가 대조 (작업대장 SFP-034~046) |
+| Voca | `SF_Word_Test_49.html` (롤백본 48) | `TOOL_URL.voca` — 검사기가 대조 (작업대장 SFP-034~048) |
 | Structure | `SF-Structure-Trainer.html` | `TOOL_URL.structure` — 검사기가 대조 |
 | Study Board(교사용) | `SF-Study-Board.html` (화면 정본 — SF-교재 `src`는 기록) | `TOOL_URL.study` — 검사기가 대조(`study_entry`·`must_exist`) · 라이브 = v0.2.2 [#SFP-045-3·6·7] |
 
@@ -76,9 +76,9 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 `45` = 44 + 모의고사 단어 회차 → 번호 선택 · 26년 10월 고1 21~24번 56단어 [#SFP-042-1·2]
 `46` = 45 + 종이시험(교사 로그인) · 뜻 오류 196곳 수정 [#SFP-043]
 `47` = 46 + 종이시험 시험지 기기 간 보관 · 인쇄 · 출제 방향 [#SFP-044-1~4] — 2026-12-14~16 라이브 정본
-`48` = 47 + 리딩튜터 = 부록 단어장 전체 40단원 716단어(+ 01-1 끝 예전 3단어) [#SFP-046-1~3] — **라이브 정본**(2026-12-16 전환)
-`49` = 48 + 종이시험 시험지·답지 잘림 수정(두 줄 뜻의 테두리 여백 · 긴 단원 이름은 「외 N곳」) (작업대장 SFP-048) — **라이브에 올림(2026-12-19, HEAD 일치), 실기기 미확인, 포털은 아직 48**
-`47` = **롤백 스위치**(`TOOL_URL.voca` 한 줄) — 지우지 않는다 [#SFP-012-6]. `20`~`46`도 지우지 않는다.
+`48` = 47 + 리딩튜터 = 부록 단어장 전체 40단원 716단어(+ 01-1 끝 예전 3단어) [#SFP-046-1~3] — 2026-12-16~19 라이브 정본
+`49` = 48 + 종이시험 시험지·답지 잘림 수정(두 줄 뜻의 테두리 여백 · 긴 단원 이름은 「외 N곳」) (작업대장 SFP-048) — **라이브 정본**(2026-12-19 전환, 직접 주소 인쇄 「잘 나와」 대은)
+`48` = **롤백 스위치**(`TOOL_URL.voca` 한 줄) — 지우지 않는다 [#SFP-012-6]. `20`~`47`도 지우지 않는다.
 `15_2 / 16 / 17 / 19` = 무참조 구버전. **19는 지우지 않는다**(`verify.js`의 정답지). `18`은 결번.
 
 ## 불변식
@@ -90,7 +90,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 
 ## 작업
 
-**Active (≤1): SFP-048 — Voca 49(답지 잘림 수정) 배포.** 남은 것 = 49 직접 주소 실기기 인쇄 확인(대은) → `TOOL_URL.voca` 48→49. 그 밖의 후속 = AR의 P0·P1(대은 착수 지시 대기) · 미결 AQ·AO
+**Active (≤1): 없음 — 대은 다음 지시 대기.** 2026-12-19 SFP-048 닫음(Voca 49 답지 잘림 수정, 포털 전환). 가장 가까운 후속 = AR의 P0·P1(대은 착수 지시 대기) · 미결 AQ·AO·AU
 작업 위치 = `main`. 운영 Firebase 읽기·쓰기와 포털 전환은 대은 승인 뒤에만.
 
 | 상태 | 항목 |
