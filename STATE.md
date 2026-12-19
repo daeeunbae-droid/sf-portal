@@ -4,14 +4,14 @@
 > **덮어쓴다** — 이유는 결정로그, 사건은 작업대장. **4KB는 경보선**(넘으면 사실을 빼지 말고 구조를 다시 본다).
 > **공개 저장소다** — 민감 항목은 제목만, 상세는 비공개 문서.
 
-**갱신** 2026-12-18 (SFP-047) · **기준선** 2026-08-26 코드 실물 대조 = `검증됨` (그때 Firebase는 대상 밖 — 지금 상태는 아래 표)
+**갱신** 2026-12-19 (SFP-048) · **기준선** 2026-08-26 코드 실물 대조 = `검증됨` (그때 Firebase는 대상 밖 — 지금 상태는 아래 표)
 
 ```state-check
 index: index.html
 voca_entry: SF_Word_Test_48.html
 structure_entry: SF-Structure-Trainer.html
 study_entry: SF-Study-Board.html
-must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, SF_Word_Test_46.html, SF_Word_Test_47.html, SF_Word_Test_48.html, .nojekyll, _tools/sfp012/verify.js, SF-Study-Board.html
+must_exist: SF_Word_Test_19.html, SF_Word_Test_20.html, SF_Word_Test_21.html, SF_Word_Test_22.html, SF_Word_Test_23.html, SF_Word_Test_24.html, SF_Word_Test_25.html, SF_Word_Test_26.html, SF_Word_Test_27.html, SF_Word_Test_28.html, SF_Word_Test_29.html, SF_Word_Test_30.html, SF_Word_Test_31.html, SF_Word_Test_32.html, SF_Word_Test_33.html, SF_Word_Test_34.html, SF_Word_Test_35.html, SF_Word_Test_36.html, SF_Word_Test_37.html, SF_Word_Test_38.html, SF_Word_Test_39.html, SF_Word_Test_40.html, SF_Word_Test_41.html, SF_Word_Test_42.html, SF_Word_Test_43.html, SF_Word_Test_44.html, SF_Word_Test_45.html, SF_Word_Test_46.html, SF_Word_Test_47.html, SF_Word_Test_48.html, SF_Word_Test_49.html, .nojekyll, _tools/sfp012/verify.js, SF-Study-Board.html
 wb_md5.Voca 3000: 781b26120f6edabae9f17e540cc8ad7d
 stale_ignore: STATE.md, CLAUDE.md, README.md
 ```
@@ -77,6 +77,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 `46` = 45 + 종이시험(교사 로그인) · 뜻 오류 196곳 수정 [#SFP-043]
 `47` = 46 + 종이시험 시험지 기기 간 보관 · 인쇄 · 출제 방향 [#SFP-044-1~4] — 2026-12-14~16 라이브 정본
 `48` = 47 + 리딩튜터 = 부록 단어장 전체 40단원 716단어(+ 01-1 끝 예전 3단어) [#SFP-046-1~3] — **라이브 정본**(2026-12-16 전환)
+`49` = 48 + 종이시험 시험지·답지 잘림 수정(두 줄 뜻의 테두리 여백 · 긴 단원 이름은 「외 N곳」) (작업대장 SFP-048) — **로컬 커밋만, 미push·실기기 미확인, 포털은 아직 48**
 `47` = **롤백 스위치**(`TOOL_URL.voca` 한 줄) — 지우지 않는다 [#SFP-012-6]. `20`~`46`도 지우지 않는다.
 `15_2 / 16 / 17 / 19` = 무참조 구버전. **19는 지우지 않는다**(`verify.js`의 정답지). `18`은 결번.
 
@@ -89,7 +90,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 
 ## 작업
 
-**Active (≤1): 없음 — 대은 다음 지시 대기.** 2026-12-18 SFP-047: 외부 교사용 자료실은 포털과 분리, 포털 보호 트랙을 따로 둔다(미결 AR). 가장 가까운 후속 = AR의 P0·P1(대은 착수 지시 대기) · 미결 AQ·AO
+**Active (≤1): SFP-048 — Voca 49(답지 잘림 수정) 배포.** 남은 것 = push 승인 → 49 직접 주소 실기기 인쇄 확인(대은) → `TOOL_URL.voca` 48→49. 그 밖의 후속 = AR의 P0·P1(대은 착수 지시 대기) · 미결 AQ·AO
 작업 위치 = `main`. 운영 Firebase 읽기·쓰기와 포털 전환은 대은 승인 뒤에만.
 
 | 상태 | 항목 |
@@ -129,6 +130,7 @@ stale_ignore: STATE.md, CLAUDE.md, README.md
 | AR | 포털 보호 트랙 — P0 사실 확인 → P1 규칙 v0.4 초안(에뮬레이터만) → P2 게시 → P3 Structure 관리자 교사 로그인(AB 일부) → P4 noindex(AS) → P5 학생 인증 설계(AA). 단계마다 승인. 상세는 비공개 문서(아래 표) [#SFP-047-2] | 대은 |
 | AS | #SFP-014-10의 `robots.txt`는 프로젝트 경로(`/sf-portal/`)에서 효력이 없다(호스트 루트에서만 읽힘) → noindex 메타로 실행(AR의 P4). 라이브에 noindex 아직 없음(2026-12-18 확인) | 대기 |
 | AT | 같은 계정 Pages `sf-english`(변형문제 패키지 판매 페이지)가 라이브 — 판매 중단 상품 안내 처리. 이 저장소 밖 | 대은 |
+| AU | 에뮬레이터 시험 `p1.js`의 포털 구간이 「Voca 관리자」 화면 기다리다 중단(48·49 똑같이 73/1) — 시험이 낡은 것인지 화면 문제인지 미확인. 작업대장 SFP-048 | 대기 |
 
 ## 확정된 방향 — 착수 전
 
